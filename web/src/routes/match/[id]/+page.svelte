@@ -81,8 +81,12 @@
 
       <div class="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:mt-8 sm:gap-8">
         <div class="flex flex-col items-center gap-3 text-center">
-          <TeamBadge src={event.home.badge} name={event.home.name} size="lg" class="sm:hidden" />
-          <TeamBadge src={event.home.badge} name={event.home.name} size="xl" class="hidden ring-1 ring-line sm:block" />
+          <TeamBadge
+            src={event.home.badge}
+            name={event.home.name}
+            size="lg"
+            class="ring-1 ring-line sm:size-16 sm:text-lg"
+          />
           <a href={`/team/${event.home.id || event.home.name}`} class="min-w-0 text-balance text-[13px] font-semibold leading-tight text-foreground sm:text-xl">
             {event.home.name}
           </a>
@@ -117,8 +121,12 @@
         </div>
 
         <div class="flex flex-col items-center gap-3 text-center">
-          <TeamBadge src={event.away.badge} name={event.away.name} size="lg" class="sm:hidden" />
-          <TeamBadge src={event.away.badge} name={event.away.name} size="xl" class="hidden ring-1 ring-line sm:block" />
+          <TeamBadge
+            src={event.away.badge}
+            name={event.away.name}
+            size="lg"
+            class="ring-1 ring-line sm:size-16 sm:text-lg"
+          />
           <a href={`/team/${event.away.id || event.away.name}`} class="min-w-0 text-balance text-[13px] font-semibold leading-tight text-foreground sm:text-xl">
             {event.away.name}
           </a>
