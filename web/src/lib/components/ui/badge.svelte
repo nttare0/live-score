@@ -16,7 +16,7 @@
     outline: 'border-line bg-transparent text-muted',
     accent: 'border-transparent bg-accent-soft text-accent',
     live: 'border-transparent bg-live text-white',
-    win: 'border-transparent bg-win text-white dark:text-[oklch(0.16_0.03_158)]',
+    win: 'border-transparent bg-win text-[oklch(0.16_0.03_158)]',
     loss: 'border-transparent bg-loss text-white',
     draw: 'border-transparent bg-surface-3 text-muted',
     solid: 'border-transparent bg-foreground text-background',

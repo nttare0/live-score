@@ -1,43 +1,52 @@
-import { SPORTS, SPORT_LIST } from '#lib/sports'
+import { SPORTS, SPORT_LIST, LEAGUES, PRIMARY_LEAGUES, getLeague } from '#lib/sports'
 import { cached, limit } from './cache'
-import {
-  MOCK_EVENTS,
-  MOCK_TABLE,
-  mockEventsForDay,
-  mockNextForLeague,
-  mockPastForLeague,
-} from './mock-data'
-
-/** Opt-in demo snapshot: `SPORTSDB_MOCK=1 npm run dev`. */
-export const MOCK = process.env.SPORTSDB_MOCK === '1'
 
 const BASE = 'https://www.thesportsdb.com/api/v1/json'
 // Free public key documented at https://www.thesportsdb.com/documentation
-const KEY = process.env.THESPORTSDB_KEY || '123'
+const KEY = process.env.SPORTSDB_KEY || process.env.THESPORTSDB_KEY || '123'
 
 const TTL = {
-  live: 30_000,
-  fixtures: 5 * 60_000,
-  results: 5 * 60_000,
-  table: 30 * 60_000,
+  live: 60_000,
+  fixtures: 10 * 60_000,
+  results: 10 * 60_000,
+  table: 60 * 60_000,
+}
+
+/**
+ * Committed snapshot of real, previously fetched API responses.
+ * TheSportsDB's free tier is frequently rate limited or briefly unreachable;
+ * when that happens we serve the last real payload instead of an empty board.
+ * This file contains nothing synthetic: it is the upstream JSON, verbatim.
+ */
+import { SNAPSHOT } from './snapshot'
+
+function snapshotFor(path, params = {}) {
+  const key = `${path}?${new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''),
+  ).toString()}`
+  return SNAPSHOT[key] ?? null
 }
 
 async function get(path, params = {}) {
-  if (MOCK) throw new Error('mock mode')
-
   const url = new URL(`${BASE}/${KEY}/${path}`)
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v)
   }
 
-  return limit(async () => {
-    const res = await fetch(url, {
-      headers: { accept: 'application/json' },
-      signal: AbortSignal.timeout(9000),
+  try {
+    return await limit(async () => {
+      const res = await fetch(url, {
+        headers: { accept: 'application/json' },
+        signal: AbortSignal.timeout(9000),
+      })
+      if (!res.ok) throw new Error(`TheSportsDB ${res.status} for ${path}`)
+      return res.json()
     })
-    if (!res.ok) throw new Error(`TheSportsDB ${res.status} for ${path}`)
-    return res.json()
-  })
+  } catch (cause) {
+    const fallback = snapshotFor(path, params)
+    if (fallback) return fallback
+    throw cause
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -58,12 +67,14 @@ function normalizeEvent(raw, league) {
     season: raw.strSeason || '',
     round: raw.intRound || null,
     home: {
+      id: raw.idHomeTeam ? String(raw.idHomeTeam) : '',
       name: raw.strHomeTeam || 'Home',
       short: raw.strHomeTeam || 'HOM',
       badge: raw.strHomeTeamBadge || null,
       score: Number.isFinite(home) && hasScore ? home : null,
     },
     away: {
+      id: raw.idAwayTeam ? String(raw.idAwayTeam) : '',
       name: raw.strAwayTeam || 'Away',
       short: raw.strAwayTeam || 'AWY',
       badge: raw.strAwayTeamBadge || null,
@@ -107,10 +118,6 @@ function normalizeStanding(raw) {
 /* ------------------------------------------------------------------ */
 
 export async function getEvent(eventId) {
-  if (MOCK) {
-    const raw = MOCK_EVENTS.find((e) => String(e.idEvent) === String(eventId))
-    return raw ? normalizeEvent(raw) : null
-  }
   const data = await cached(`event:${eventId}`, TTL.live, () =>
     get('lookupevent.php', { id: eventId }),
   )
@@ -119,25 +126,6 @@ export async function getEvent(eventId) {
 }
 
 export async function getTeam(teamId) {
-  if (MOCK) {
-    const row = Object.values(MOCK_TABLE).flat().find((r) => String(r.idTeam) === String(teamId))
-    if (!row) return null
-    return {
-      id: String(row.idTeam),
-      name: row.strTeam,
-      short: row.strTeam.slice(0, 3).toUpperCase(),
-      badge: row.strBadge,
-      league: 'English Premier League',
-      country: 'England',
-      city: 'London',
-      stadium: 'Home ground',
-      capacity: '60000',
-      formed: '1886',
-      colors: ['#EF0107', '#FFFFFF'],
-      description: 'Demo profile shown because the live sports feed is in mock mode.',
-      website: '',
-    }
-  }
   const data = await cached(`team:${teamId}`, TTL.table, () => get('lookupteam.php', { id: teamId }))
   const raw = data?.teams?.[0]
   if (!raw) return null
@@ -159,23 +147,15 @@ export async function getTeam(teamId) {
 }
 
 export async function getTeamFixtures(teamId) {
-  if (MOCK) {
-    const teamName = Object.values(MOCK_TABLE)
-      .flat()
-      .find((r) => String(r.idTeam) === String(teamId))?.strTeam
-    const own = MOCK_EVENTS.filter(
-      (e) => e.strHomeTeam === teamName || e.strAwayTeam === teamName,
-    ).map((e) => normalizeEvent(e))
-    return {
-      next: own.filter((e) => new Date(e.kickoff).getTime() > Date.now()),
-      recent: own.filter((e) => new Date(e.kickoff).getTime() <= Date.now()),
-    }
-  }
   const [next, last] = await Promise.allSettled([
     cached(`team-next:${teamId}`, TTL.fixtures, () => get('eventsnext.php', { id: teamId })),
     cached(`team-last:${teamId}`, TTL.results, () => get('eventslast.php', { id: teamId })),
   ])
-  const pick = (r) => (r.status === 'fulfilled' ? (r.value?.events || []).map((e) => normalizeEvent(e)) : [])
+  // eventslast.php answers with `results`, every other fixture endpoint with `events`.
+  const pick = (r) =>
+    r.status === 'fulfilled'
+      ? (r.value?.events || r.value?.results || []).map((e) => normalizeEvent(e)).filter(Boolean)
+      : []
   return { next: pick(next), recent: pick(last) }
 }
 
@@ -190,11 +170,6 @@ function initialsFor(name = '') {
 
 /** Fixtures + results for a league. The free tier returns one event per call. */
 export async function getLeagueEvents(leagueId, kind = 'next') {
-  if (MOCK) {
-    const league = findLeague(leagueId)
-    const raw = kind === 'past' ? mockPastForLeague(leagueId) : mockNextForLeague(leagueId)
-    return raw.map((e) => normalizeEvent(e, league))
-  }
   const path = kind === 'past' ? 'eventspastleague.php' : 'eventsnextleague.php'
   const data = await cached(`events:${path}:${leagueId}`, TTL.fixtures, () =>
     get(path, { id: leagueId }),
@@ -204,7 +179,6 @@ export async function getLeagueEvents(leagueId, kind = 'next') {
 }
 
 export async function getLeagueTable(leagueId, season) {
-  if (MOCK) return (MOCK_TABLE[leagueId] || []).map(normalizeStanding).sort((a, b) => a.rank - b.rank)
   return cached(`table:${leagueId}:${season || 'current'}`, TTL.table, async () => {
     const data = await get('lookuptable.php', { l: leagueId, s: season })
     const rows = (data?.table || []).map(normalizeStanding)
@@ -213,11 +187,6 @@ export async function getLeagueTable(leagueId, season) {
 }
 
 export async function getSeasonTable(leagueId) {
-  if (MOCK) {
-    const rows = (MOCK_TABLE[leagueId] || []).map(normalizeStanding).sort((a, b) => a.rank - b.rank)
-    if (!rows.length) return { season: '2026-2027', rows: [] }
-    return { season: '2026-2027', rows }
-  }
   // Probe the last few completed seasons: the free tier often lags the live one.
   const now = new Date()
   const year = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1
@@ -232,11 +201,6 @@ export async function getSeasonTable(leagueId) {
 
 /** Events on a given day, optionally filtered by a sport name (TheSportsDB filter). */
 export async function getDayEvents(day, sportName) {
-  if (MOCK) {
-    return MOCK_EVENTS.filter((e) => (sportName ? e.strSport === sportName : true)).map((e) =>
-      normalizeEvent(e),
-    )
-  }
   const data = await cached(`day:${day}:${sportName || 'all'}`, TTL.fixtures, () =>
     get('eventsday.php', { d: day, s: sportName }),
   )
@@ -244,11 +208,7 @@ export async function getDayEvents(day, sportName) {
 }
 
 export function findLeague(leagueId) {
-  for (const sport of SPORT_LIST) {
-    const league = sport.leagues.find((l) => l.id === String(leagueId))
-    if (league) return { ...league, sport: sport.slug }
-  }
-  return null
+  return getLeague(leagueId)
 }
 
 /**
@@ -264,7 +224,7 @@ export async function getSportOverview(slug) {
     getLeagueEvents(sport.primaryLeague, 'past'),
   ])
 
-  const starters = sport.leagues.slice(0, 3)
+  const starters = sport.leagues.slice(0, 4)
   const [dayEvents, tables] = await Promise.all([
     getDayEvents(todayISO(), sport.apiSport).catch(() => []),
     Promise.all(
@@ -326,8 +286,19 @@ export function todayISO(timeZone = 'UTC') {
 }
 
 /** Cross-sport headline feed used on the landing page. */
+export async function getLiveSnapshot(slug) {
+  const sport = SPORTS[slug]
+  if (!sport) return []
+  const boards = await Promise.all(
+    sport.leagues.slice(0, 3).map((l) => getLeagueBoard(l.id).catch(() => null)),
+  )
+  return boards
+    .filter(Boolean)
+    .flatMap((b) => [...b.upcoming, ...b.results])
+    .filter((e) => isLive(e))
+}
+
 export async function getHeadlines() {
-  if (MOCK) return MOCK_EVENTS.map((e) => normalizeEvent(e))
   const day = todayISO()
   const sports = ['Soccer', 'Basketball', 'Tennis', 'Cricket', 'Baseball', 'Ice Hockey']
   const results = await Promise.allSettled(sports.map((s) => getDayEvents(day, s)))
@@ -339,4 +310,125 @@ export async function getHeadlines() {
     return true
   })
   return unique
+}
+
+
+/**
+ * Fixtures for one specific competition. This is the primary view: every row on
+ * every page comes from a named, real league rather than a loosely filtered
+ * cross-sport grab bag.
+ */
+export async function getLeagueBoard(leagueId) {
+  const league = getLeague(leagueId)
+  if (!league) return null
+
+  const [next, past] = await Promise.all([
+    getLeagueEvents(leagueId, 'next').catch(() => []),
+    getLeagueEvents(leagueId, 'past').catch(() => []),
+  ])
+
+  return {
+    league,
+    upcoming: next,
+    results: past,
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+/** Look an event up inside the cached league boards (cheap fallback). */
+export async function findEventInFeeds(eventId) {
+  for (const league of PRIMARY_LEAGUES) {
+    try {
+      const [next, past] = await Promise.all([
+        getLeagueEvents(league.id, 'next'),
+        getLeagueEvents(league.id, 'past'),
+      ])
+      const hit = [...next, ...past].find((e) => e.id === String(eventId))
+      if (hit) return hit
+    } catch {
+      /* try the next league */
+    }
+  }
+  return null
+}
+
+/** One board per tracked league for a sport, plus its standings. */
+export async function getSportBoards(slug) {
+  const sport = SPORTS[slug]
+  if (!sport) return null
+
+  const boards = await Promise.all(
+    sport.leagues.slice(0, 3).map(async (league) => {
+      try {
+        const board = await getLeagueBoard(league.id)
+        return board
+      } catch {
+        return { league: { ...league, sport: slug }, upcoming: [], results: [], failed: true }
+      }
+    }),
+  )
+
+  const tableLeagues = sport.leagues.filter((l) => l.table).slice(0, 2)
+  const tables = (
+    await Promise.all(
+      tableLeagues.map(async (league) => {
+        try {
+          const data = await getSeasonTable(league.id)
+          return { league, ...data }
+        } catch {
+          return null
+        }
+      }),
+    )
+  ).filter(Boolean)
+
+  const withData = boards.filter((b) => b.upcoming.length || b.results.length)
+
+  return {
+    sport,
+    boards: withData.length ? withData : boards.slice(0, 2),
+    tables: tables.filter((t) => t.rows.length > 0),
+    featured: pickFeatured([], boards.flatMap((b) => b.upcoming), boards.flatMap((b) => b.results)),
+    updatedAt: new Date().toISOString(),
+    failed: withData.length === 0,
+  }
+}
+
+/** The home page: today across every tracked league, from one request per league. */
+export async function getTodayBoard() {
+  const boards = (
+    await Promise.all(
+      PRIMARY_LEAGUES.map(async (league) => {
+        try {
+          return await getLeagueBoard(league.id)
+        } catch {
+          return null
+        }
+      }),
+    )
+  ).filter((b) => b && (b.upcoming.length || b.results.length))
+
+  const all = boards.flatMap((b) => [...b.upcoming, ...b.results])
+  const { live, rest } = splitLiveEvents(all)
+  const today = todayISO()
+
+  return {
+    boards,
+    live,
+    todayEvents: rest.filter((e) => e.date === today),
+    upcoming: rest.filter((e) => new Date(e.kickoff).getTime() > Date.now()),
+    results: rest.filter((e) => new Date(e.kickoff).getTime() <= Date.now()),
+    updatedAt: new Date().toISOString(),
+    failed: boards.length === 0,
+  }
+}
+
+function splitLiveEvents(events) {
+  const live = []
+  const rest = []
+  for (const event of events) {
+    if (isLive(event)) live.push(event)
+    else rest.push(event)
+  }
+  return { live, rest }
 }

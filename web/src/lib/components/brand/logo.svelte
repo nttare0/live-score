@@ -1,14 +1,19 @@
 <script>
   /** Wordmark: a scoreboard "LS" plate plus the name. No stock trophy art. */
-  let { compact = false } = $props()
+  let { compact = false, asLink = false } = $props()
 </script>
 
-<a href="/" class="group flex items-center gap-2.5" aria-label="LiveScore home">
+<svelte:element
+  this={asLink ? 'a' : 'span'}
+  href={asLink ? '/' : undefined}
+  class="group flex items-center gap-2.5"
+  aria-label={asLink ? 'LiveScore home' : undefined}
+>
   <span
-    class="relative grid size-8 place-items-center rounded-md bg-foreground text-background font-mono text-[13px] font-semibold tracking-tight"
+    class="relative grid size-8 place-items-center rounded-md bg-foreground font-mono text-[13px] font-semibold tracking-tight text-background"
   >
     LS
-    <span class="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-live ring-2 ring-background"></span>
+    <span class="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-live ring-2 ring-background" aria-hidden="true"></span>
   </span>
   {#if !compact}
     <span class="flex flex-col leading-none">
@@ -16,4 +21,4 @@
       <span class="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-2">live data</span>
     </span>
   {/if}
-</a>
+</svelte:element>

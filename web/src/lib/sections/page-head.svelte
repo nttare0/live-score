@@ -28,26 +28,30 @@
   )
 </script>
 
-<header class={cn('relative overflow-hidden border-b border-line bg-surface', className)}>
-  <div class="pointer-events-none absolute inset-0 blueprint opacity-60"></div>
-  <div class="shell relative py-8 sm:py-10">
-    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+<header class={cn('relative border-b border-line bg-surface', className)}>
+  <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-60" aria-hidden="true">
+    <div class="blueprint size-full"></div>
+  </div>
+  <div class="shell relative py-5 sm:py-8">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
       <div class="min-w-0">
         <p class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-2">
-          <span class="size-1 rounded-full bg-live"></span>
+          <span class="size-1 rounded-full bg-live" aria-hidden="true"></span>
           {eyebrow}
         </p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[2rem]">
+        <h1 class="mt-1.5 text-[1.375rem] font-semibold tracking-[-0.02em] text-foreground sm:mt-2 sm:text-[2rem]">
           {title}
         </h1>
         {#if description}
-          <p class="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p>
+          <p class="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-muted sm:text-[13px]">
+            {description}
+          </p>
         {/if}
       </div>
 
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         {#if meta.length}
-          <dl class="flex items-center gap-4">
+          <dl class="flex items-center gap-3 sm:gap-4">
             {#each meta as item (item.label)}
               <div class="flex flex-col">
                 <dt class="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-2">{item.label}</dt>

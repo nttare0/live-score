@@ -1,4 +1,4 @@
-import { getHeadlines, MOCK } from '#lib/server/sportsdb'
+import { getHeadlines } from '#lib/server/sportsdb'
 
 export async function load() {
   let headlines = []
@@ -9,6 +9,5 @@ export async function load() {
   }
   return {
     headlines: headlines.slice(0, 24),
-    demo: MOCK,
   }
 }

@@ -1,53 +1,56 @@
-import { getHeadlines, getSeasonTable, getLeagueEvents, todayISO } from '#lib/server/sportsdb'
-import { SPORTS } from '#lib/sports'
-import { splitLive, groupByDay } from '#lib/sections/group-events'
+import { getTodayBoard, getSeasonTable } from '#lib/server/sportsdb'
+import { groupByDay } from '#lib/sections/group-events'
+import { SPORT_LIST, SPORTS } from '#lib/sports'
+import { formatTime } from '#lib/utils'
 
 export async function load() {
+  const board = await getTodayBoard().catch(() => null)
 
-  let events = []
-  try {
-    events = await getHeadlines()
-  } catch {
-    events = []
-  }
-  // An empty feed means the upstream request failed or returned nothing usable.
-  const failed = events.length === 0
+  const live = board?.live ?? []
+  const todays = board?.todayEvents ?? []
 
-  const { live, rest } = splitLive(events)
-  const today = todayISO()
+  // "Upcoming" is the next real fixture in every tracked league, one row each.
+  const nextUp = (board?.boards ?? [])
+    .map((b) => b.upcoming.find((e) => new Date(e.kickoff).getTime() > Date.now()))
+    .filter(Boolean)
+    .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff))
+    .slice(0, 8)
 
-  const todays = rest.filter((e) => e.date === today)
-  const upcoming = rest.filter((e) => new Date(e.kickoff).getTime() > Date.now())
-  const results = rest.filter((e) => new Date(e.kickoff).getTime() <= Date.now() && !todays.includes(e))
+  const latest = (board?.results ?? [])
+    .filter((e) => e.home.score !== null)
+    .sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff))
+    .slice(0, 6)
 
   let table = null
   try {
     const data = await getSeasonTable(SPORTS.football.primaryLeague)
-    table = {
-      league: 'Premier League',
-      ...data,
-      rows: data.rows.filter((row) => row.rank <= 12),
+    if (data.rows.length) {
+      table = { league: 'Premier League', ...data, rows: data.rows.slice(0, 8) }
     }
   } catch {
     table = null
   }
 
-  let featured = live[0] ?? todays[0] ?? upcoming[0] ?? null
+  const featured = live[0] ?? nextUp[0] ?? latest[0] ?? null
 
-  const bySport = {}
-  for (const [slug, sport] of Object.entries(SPORTS)) {
-    bySport[slug] = events.filter((e) => e.sport === sport.apiSport).length
-  }
+  const bySport = SPORT_LIST.map((sport) => ({
+    slug: sport.slug,
+    label: sport.label,
+    blurb: sport.blurb,
+    count: (board?.boards ?? []).filter((b) => b.league.sport === sport.slug).length,
+    leagues: sport.leagues.length,
+  }))
 
   return {
     featured,
     live,
-    today: todays,
-    upcoming: groupByDay(upcoming).slice(0, 2),
-    results: groupByDay(results).slice(-2),
+    today: groupByDay(todays).slice(0, 3),
+    todayCount: todays.length,
+    nextUp,
+    latest,
     table,
     bySport,
-    failed,
-    updatedAt: new Date().toISOString(),
+    updatedAt: board?.updatedAt ?? new Date().toISOString(),
+    failed: !board || board.failed,
   }
 }

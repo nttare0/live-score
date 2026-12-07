@@ -3,11 +3,11 @@
   import Logo from '#components/brand/logo.svelte'
 </script>
 
-<footer class="mt-16 border-t border-line bg-surface">
-  <div class="shell py-12">
-    <div class="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-      <div class="max-w-xs">
-        <Logo />
+<footer class="mt-10 border-t border-line bg-surface sm:mt-16">
+  <div class="shell py-8 sm:py-12">
+    <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div class="col-span-2 max-w-xs sm:col-span-3 md:col-span-1">
+        <Logo asLink />
         <p class="mt-4 text-[13px] leading-relaxed text-muted">
           Scores, fixtures and standings pulled from open sports data. Built for people who keep
           one tab on the games all day.
@@ -77,7 +77,7 @@
       </nav>
     </div>
 
-    <div class="mt-10 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mt-8 flex flex-col gap-2 border-t border-line pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
       <p class="text-[12px] text-muted-2">
         © {new Date().getFullYear()} LiveScore. Scores are provided by third-party open data and may
         be delayed.

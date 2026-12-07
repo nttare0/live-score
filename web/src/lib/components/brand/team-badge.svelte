@@ -4,9 +4,10 @@
 
   /**
    * Team crest with a deterministic monogram fallback so a missing image
-   * never leaves a broken icon in the score board.
+   * never leaves a broken icon in the score board. Decorative by default: the
+   * team name is always present as adjacent text.
    */
-  let { src = '', name = '', size = 'md', class: className = '' } = $props()
+  let { src = '', name = '', size = 'md', class: className = '', label = '' } = $props()
 
   const sizes = {
     xs: 'size-5 text-[8px]',
@@ -27,7 +28,9 @@
     showImage ? '' : 'bg-surface-3 font-mono font-semibold text-muted ring-1 ring-line',
     className,
   )}
-  aria-hidden="true"
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : 'true'}
 >
   {#if showImage}
     <img

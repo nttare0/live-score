@@ -1,6 +1,4 @@
 <script>
-  import { SPORT_LIST } from '#lib/sports'
-  import { groupByDay } from '#lib/sections/group-events'
   import PageHead from '#lib/sections/page-head.svelte'
   import SectionHead from '#lib/sections/section-head.svelte'
   import FeaturedMatch from '#components/match/featured-match.svelte'
@@ -12,118 +10,114 @@
 
   let { data } = $props()
 
-  const groups = $derived({
-    live: data.live.length ? [{ key: 'live', label: 'In play', events: data.live }] : [],
-    today: data.today.length ? groupByDay(data.today) : [],
-    upcoming: data.upcoming,
-    results: data.results,
-  })
+  const liveGroups = $derived(
+    data.live.length ? [{ key: 'live', label: 'In play', events: data.live }] : [],
+  )
 
-  const totalToday = $derived(data.live.length + data.today.length)
+  const nextUpGroups = $derived(
+    data.nextUp.length ? [{ key: 'next', label: 'Kicking off soonest first', events: data.nextUp }] : [],
+  )
 
-  const meta = $derived([
-    { label: 'Live', value: data.live.length },
-    { label: 'Today', value: totalToday },
-    { label: 'Sports', value: SPORT_LIST.length },
-  ])
+  const latestGroups = $derived(
+    data.latest.length ? [{ key: 'latest', label: 'Most recent', events: data.latest }] : [],
+  )
 </script>
 
 <svelte:head>
-  <title>LiveScore — today's scores, fixtures and standings</title>
+  <title>LiveScore — live scores and fixtures</title>
   <meta
     name="description"
-    content="Live football, basketball, tennis, cricket, baseball and hockey scores, fixtures and league tables from open sports data."
+    content="Live scores, today's fixtures and results for football, basketball, tennis, cricket, baseball and hockey, from open sports data."
   />
 </svelte:head>
 
 <PageHead
-  eyebrow="Live desk"
-  title="Every score, one board."
-  description="In-play scores, today's fixtures and league tables across six sports, refreshed from TheSportsDB every 20 seconds."
-  {meta}
+  eyebrow="Today"
+  title="Scores, right now"
   updatedAt={data.updatedAt}
+  description="Live scores, results and upcoming fixtures across six sports, refreshed from open sports data."
+  meta={[
+    { label: 'Live', value: data.live.length },
+    { label: 'Today', value: data.todayCount },
+    { label: 'Next up', value: data.nextUp.length },
+  ]}
 />
 
-<main class="shell space-y-10 py-7 sm:py-9">
+<main class="shell py-4 sm:py-6">
   {#if data.failed}
-    <div class="flex items-start gap-2.5 rounded-card border border-line bg-surface p-4">
-      <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" />
+    <div class="mb-4 flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5">
+      <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
       <p class="text-[13px] leading-relaxed text-muted">
-        The live feed is not reachable from this environment right now. Cached data may be shown;
-        try refreshing in a moment.
+        Scores could not be loaded right now. This is usually temporary — pull to refresh or try
+        again in a minute.
       </p>
     </div>
   {/if}
 
-  {#if data.featured}
-    <FeaturedMatch event={data.featured} label="Match of the day" />
-  {/if}
+  <div class="space-y-6 sm:space-y-8">
+    {#if data.featured}
+      <FeaturedMatch event={data.featured} label={data.live.length ? 'Live now' : 'Next up'} />
+    {/if}
 
-  <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-    <div class="min-w-0 space-y-8">
-      <LiveTicker events={data.live} />
+    <LiveTicker events={data.live} />
 
+    {#if data.live.length}
       <MatchBoard
         id="live"
-        title="In play"
-        subtitle="Started less than three hours ago and not yet marked full time."
-        groups={groups.live}
+        title="Live now"
+        groups={liveGroups}
         liveCount={data.live.length}
-        emptyLabel="Nothing is live right now. The next kick-offs are below."
+        emptyLabel="No matches are live at the moment."
       />
+    {/if}
 
-      {#if data.today.length}
-        <MatchBoard
-          id="today"
-          title="Today"
-          subtitle={`${data.today.length} fixtures across the tracked competitions`}
-          groups={groups.today}
-        />
-      {/if}
+    {#if data.today.length}
+      <MatchBoard id="today" title="Today's matches" groups={data.today} />
+    {/if}
 
+    <MatchBoard
+      id="next"
+      title="Next up"
+      subtitle="The next fixture from every competition we cover"
+      groups={nextUpGroups}
+      emptyLabel="No upcoming fixtures were returned."
+    />
+
+    {#if data.latest.length}
       <MatchBoard
-        id="fixtures"
-        title="Next up"
-        subtitle="The coming fixture windows for every tracked league"
-        groups={groups.upcoming}
-        emptyLabel="No upcoming fixtures were returned."
+        id="results"
+        title="Latest results"
+        groups={latestGroups}
+        emptyLabel="No recent results yet."
       />
+    {/if}
 
-      {#if data.results.length}
-        <MatchBoard
-          id="results"
-          title="Latest results"
-          groups={groups.results}
-          emptyLabel="No recent results were returned."
-        />
-      {/if}
-    </div>
-
-    <aside class="space-y-6">
-      <div>
-        <SectionHead title="Sports" hint="Jump to a dedicated board" />
-        <div class="overflow-hidden rounded-card border border-line bg-surface">
-          {#each SPORT_LIST as sport (sport.slug)}
+    <!-- Sports: cards on phones, a compact list on wide screens -->
+    <section aria-labelledby="sports-heading">
+      <SectionHead id="sports-heading" title="Browse by sport" hint="Every competition below is live data" />
+      <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        {#each data.bySport as sport (sport.slug)}
+          <li>
             <a
               href="/{sport.slug}"
-              class="group flex items-center justify-between gap-3 border-b border-line px-4 py-3 transition-colors last:border-0 hover:bg-surface-2"
+              class="flex h-full flex-col justify-between gap-2 rounded-xl border border-line bg-surface p-3 transition-colors hover:border-line-strong hover:bg-surface-2 sm:p-4"
             >
-              <span class="min-w-0">
-                <span class="block text-[13px] font-medium text-foreground">{sport.label}</span>
-                <span class="block truncate text-[11px] text-muted-2">{sport.blurb}</span>
-              </span>
-              <span class="flex items-center gap-2">
-                <span class="tabular font-mono text-[11px] text-muted-2">{data.bySport[sport.slug] ?? 0}</span>
-                <ArrowRight class="size-3.5 text-muted-2 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+              <span class="text-[14px] font-semibold text-foreground">{sport.label}</span>
+              <span class="text-[11px] leading-snug text-muted-2">{sport.leagues} competitions</span>
+              <span class="flex items-center gap-1 text-[12px] font-medium text-accent">
+                Open <ArrowRight class="size-3" aria-hidden="true" />
               </span>
             </a>
-          {/each}
-        </div>
-      </div>
+          </li>
+        {/each}
+      </ul>
+    </section>
 
-      {#if data.table}
+    {#if data.table}
+      <section aria-labelledby="table-heading">
+        <SectionHead id="table-heading" title="Premier League table" hint="Top eight" />
         <StandingsTable rows={data.table.rows} season={data.table.season} league={data.table.league} />
-      {/if}
-    </aside>
+      </section>
+    {/if}
   </div>
 </main>

@@ -2,66 +2,68 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-@custom-variant dark (&:is(.dark *));
+/* Light theme is opt-in via `.light` on <html>; dark is the default. */
 
 /*
  * Design tokens.
- * Light: crisp editorial newsroom. Dark: broadcast control room.
+ * Dark is the default and the primary design. Light is an alternative.
  * Both share the same semantic names so every component is theme-agnostic.
  */
-:root {
-  --background: oklch(0.988 0.001 250);
-  --foreground: oklch(0.17 0.006 260);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.968 0.002 250);
-  --surface-3: oklch(0.944 0.003 250);
-  --line: oklch(0.902 0.004 250);
-  --line-strong: oklch(0.84 0.006 250);
-  --muted: oklch(0.53 0.008 260);
-  --muted-2: oklch(0.64 0.007 260);
-  --ink: oklch(0.17 0.006 260);
-
-  --accent: oklch(0.49 0.13 262);
-  --accent-hover: oklch(0.44 0.14 262);
-  --accent-ink: oklch(1 0 0);
-  --accent-soft: oklch(0.95 0.02 262);
-
-  --live: oklch(0.55 0.224 27);
-  --live-soft: oklch(0.96 0.02 27);
-  --win: oklch(0.48 0.12 155);
-  --loss: oklch(0.55 0.19 27);
-  --draw: oklch(0.6 0.008 260);
-  --gold: oklch(0.66 0.13 82);
-
-  --radius: 0.625rem;
-  --grid-line: oklch(0.17 0.006 260 / 0.05);
-}
-
+:root,
 .dark {
-  --background: oklch(0.13 0.004 260);
+  --background: oklch(0.145 0.004 260);
   --foreground: oklch(0.975 0.001 250);
-  --surface: oklch(0.165 0.005 260);
-  --surface-2: oklch(0.196 0.006 260);
-  --surface-3: oklch(0.236 0.007 260);
-  --line: oklch(0.268 0.007 260);
-  --line-strong: oklch(0.34 0.008 260);
-  --muted: oklch(0.735 0.007 260);
-  --muted-2: oklch(0.64 0.007 260);
+  --surface: oklch(0.185 0.005 260);
+  --surface-2: oklch(0.215 0.006 260);
+  --surface-3: oklch(0.255 0.007 260);
+  --line: oklch(0.285 0.007 260);
+  --line-strong: oklch(0.38 0.008 260);
+  --muted: oklch(0.78 0.007 260);
+  --muted-2: oklch(0.66 0.007 260);
   --ink: oklch(0.975 0.001 250);
 
-  --accent: oklch(0.72 0.135 250);
-  --accent-hover: oklch(0.78 0.13 250);
-  --accent-ink: oklch(0.14 0.02 260);
-  --accent-soft: oklch(0.26 0.045 255);
+  --accent: oklch(0.75 0.14 250);
+  --accent-hover: oklch(0.82 0.13 250);
+  --accent-ink: oklch(0.16 0.02 260);
+  --accent-soft: oklch(0.27 0.05 255);
 
-  --live: oklch(0.64 0.21 26);
-  --live-soft: oklch(0.26 0.07 27);
-  --win: oklch(0.72 0.15 158);
-  --loss: oklch(0.66 0.18 27);
-  --draw: oklch(0.6 0.008 260);
-  --gold: oklch(0.79 0.13 84);
+  --live: oklch(0.7 0.2 27);
+  --live-soft: oklch(0.27 0.08 27);
+  --win: oklch(0.78 0.15 158);
+  --loss: oklch(0.7 0.18 27);
+  --draw: oklch(0.66 0.008 260);
+  --gold: oklch(0.82 0.13 84);
 
-  --grid-line: oklch(0.975 0.001 250 / 0.045);
+  --radius: 0.75rem;
+  --grid-line: oklch(0.975 0.001 250 / 0.05);
+}
+
+.light {
+  --background: oklch(0.985 0.001 250);
+  --foreground: oklch(0.19 0.006 260);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.965 0.002 250);
+  --surface-3: oklch(0.935 0.003 250);
+  --line: oklch(0.895 0.004 250);
+  --line-strong: oklch(0.8 0.006 250);
+  --muted: oklch(0.42 0.008 260);
+  --muted-2: oklch(0.52 0.007 260);
+  --ink: oklch(0.19 0.006 260);
+
+  --accent: oklch(0.48 0.15 262);
+  --accent-hover: oklch(0.42 0.16 262);
+  --accent-ink: oklch(1 0 0);
+  --accent-soft: oklch(0.94 0.03 262);
+
+  --live: oklch(0.55 0.23 27);
+  --live-soft: oklch(0.95 0.03 27);
+  --win: oklch(0.47 0.14 155);
+  --loss: oklch(0.55 0.2 27);
+  --draw: oklch(0.5 0.008 260);
+  --gold: oklch(0.58 0.13 82);
+
+  --radius: 0.75rem;
+  --grid-line: oklch(0.19 0.006 260 / 0.05);
 }
 
 @theme inline {
@@ -99,11 +101,12 @@
 
   html {
     -webkit-text-size-adjust: 100%;
-    color-scheme: light;
+    color-scheme: dark;
+    scroll-padding-top: 4.5rem;
   }
 
-  html.dark {
-    color-scheme: dark;
+  html.light {
+    color-scheme: light;
   }
 
   body {
@@ -133,15 +136,26 @@
 
   .shell {
     width: 100%;
-    max-width: 78rem;
+    max-width: 76rem;
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: 0.875rem;
+  }
+
+  @media (min-width: 480px) {
+    .shell {
+      padding-inline: 1.25rem;
+    }
   }
 
   @media (min-width: 768px) {
     .shell {
       padding-inline: 2rem;
     }
+  }
+
+  /* Rows must never force a horizontal scrollbar on a 320px phone. */
+  .no-x-overflow {
+    overflow-x: clip;
   }
 
   /* Thin technical grid used behind hero / empty states. */
@@ -193,6 +207,14 @@
     );
     background-size: 200% 100%;
     animation: shimmer 1.6s linear infinite;
+  }
+
+  /* Safari on iOS renders small caps numbers oddly; keep numerals upright. */
+  .score {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" on;
+    letter-spacing: -0.01em;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -10,7 +10,7 @@ root; this app is self-contained in `web/`.
 cd web
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # production build (adapter-cloudflare)
+npm run build      # production build (adapter-vercel)
 ```
 
 Optional environment:
@@ -18,10 +18,23 @@ Optional environment:
 | Variable           | Default | Purpose                                                        |
 | ------------------ | ------- | -------------------------------------------------------------- |
 | `SPORTSDB_KEY`     | `123`   | TheSportsDB key. `123` is the documented free key.             |
-| `SPORTSDB_MOCK`    | unset   | `1` renders a fixed demo snapshot when the feed is unreachable. |
 
-`SPORTSDB_MOCK=1 npm run dev` shows the full UI with sample fixtures and tables, and the
-header labels it as demo data.
+## Data policy
+
+There is no demo mode and no seeded sample data. Every fixture, score and table row on every
+page is fetched from TheSportsDB at request time. Because the free tier is rate limited
+(30 requests/minute) and occasionally unreachable, `src/lib/server/snapshot.js` keeps the
+verbatim JSON of previously fetched responses as a last-resort fallback — live responses always
+take precedence, and the file contains no invented values.
+
+## Accessibility and layout
+
+- Mobile-first: a horizontal sport switcher on phones, a single-column score list that never
+  scrolls sideways, league tables that collapse from a numeric table into one row per team.
+- Landmarks, heading order, a skip link, visible `:focus-visible` rings and `aria-current` on
+  navigation; live regions are labelled rather than colour-only.
+- Dark theme by default with a light theme toggle; both palettes are checked for contrast, and
+  all motion is disabled under `prefers-reduced-motion`.
 
 ## Deploying
 
@@ -31,7 +44,6 @@ Vercel's SvelteKit preset detects the adapter.
 - Project root directory: **`web`** (the legacy Next.js app sits at the repo root).
 - Framework preset: **Svelte** · build command `npm run build` · install `npm install`.
 - Optional environment variables: `SPORTSDB_KEY` (defaults to the free key `123`).
-  Do **not** set `SPORTSDB_MOCK` in production.
 
 Cloudflare Workers is no longer the target, so `wrangler.jsonc` was removed. To go back,
 reinstall `@sveltejs/adapter-cloudflare`, point `vite.config.js` at it and restore a root
@@ -76,7 +88,7 @@ src/
     sports.js                 sport + league catalogue
     utils.js                  formatting helpers
     server/sportsdb.js        API client, normalisers, cache
-    server/mock-data.js       offline demo snapshot
+    server/snapshot.js        cached real API responses (outage fallback)
     components/ui/            shadcn/ui ports
     components/brand/         wordmark, team crests, live dot
     components/layout/        header, footer, command palette
