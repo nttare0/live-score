@@ -1,4 +1,4 @@
-import { formatDay, isSameDay } from '#lib/utils'
+import { formatDay, isSameDay, isLive } from '#lib/utils'
 
 /** Split a flat event list into day groups, ordered by kickoff. */
 export function groupByDay(events = []) {
@@ -25,12 +25,7 @@ export function splitLive(events = []) {
   const live = []
   const rest = []
   for (const event of events) {
-    const finished = ['FT', 'AET', 'PEN', 'FINISHED', 'POSTP', 'CANC'].includes(
-      String(event.status).toUpperCase(),
-    )
-    const hasScore = event.home?.score !== null && event.away?.score !== null
-    const started = new Date(event.kickoff).getTime() <= Date.now()
-    if (!finished && hasScore && started) live.push(event)
+    if (isLive(event)) live.push(event)
     else rest.push(event)
   }
   return { live, rest }

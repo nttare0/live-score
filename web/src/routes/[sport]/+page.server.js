@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit'
 import { getSportBoards } from '#lib/server/sportsdb'
 import { groupByDay } from '#lib/sections/group-events'
+import { isLive } from '#lib/utils'
 import { SPORT_LIST, getSport } from '#lib/sports'
 
 export async function load({ params }) {
@@ -14,9 +15,7 @@ export async function load({ params }) {
   const boards = (overview?.boards ?? []).map((board) => ({
     id: board.league.id,
     league: board.league,
-    live: board.upcoming.filter(
-      (e) => e.home.score !== null && !['FT', 'AET', 'PEN'].includes(String(e.status).toUpperCase()),
-    ),
+    live: [...board.upcoming, ...board.results].filter((e) => isLive(e)),
     upcoming: groupByDay(board.upcoming.filter((e) => new Date(e.kickoff).getTime() > Date.now())),
     results: groupByDay(board.results).slice(-1),
     empty: board.upcoming.length === 0 && board.results.length === 0,

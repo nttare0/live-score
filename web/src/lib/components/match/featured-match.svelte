@@ -1,5 +1,5 @@
 <script>
-  import { formatDay, formatTime, roundLabel } from '#lib/utils'
+  import { formatDay, formatTime, roundLabel, isFinished, isLive, isPostponed } from '#lib/utils'
   import TeamBadge from '#components/brand/team-badge.svelte'
   import LiveDot from '#components/brand/live-dot.svelte'
   import { ArrowRight, MapPin } from '@lucide/svelte'
@@ -8,12 +8,10 @@
   let { event, label = 'Featured' } = $props()
 
   const kickoff = $derived(new Date(event?.kickoff || ''))
-  const status = $derived(String(event?.status || '').toUpperCase())
-  const finished = $derived(['FT', 'AET', 'PEN', 'FINISHED'].includes(status))
+  const finished = $derived(isFinished(event))
+  const live = $derived(isLive(event))
+  const postponed = $derived(isPostponed(event))
   const hasScore = $derived(event?.home?.score !== null && event?.away?.score !== null)
-  const live = $derived(
-    hasScore && !finished && !Number.isNaN(kickoff.getTime()) && Date.now() - kickoff.getTime() < 3 * 60 * 60 * 1000,
-  )
 </script>
 
 {#if event}
@@ -24,7 +22,7 @@
           <LiveDot label="Live" />
         {:else}
           <span class="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
-            {finished ? 'Result' : label}
+            {finished ? 'Result' : postponed ? 'Postponed' : label}
           </span>
         {/if}
         <span class="truncate text-[12px] text-muted">{event.league}</span>

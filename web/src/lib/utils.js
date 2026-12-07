@@ -62,3 +62,39 @@ export function formTokens(form) {
     .split('')
 }
 
+
+/** Statuses that mean the match is over, whatever sport reported them. */
+const FINISHED = new Set(['FT', 'AET', 'PEN', 'FINISHED', 'AP', 'AWD', 'WO', 'ABD', 'CANC'])
+const NOT_STARTED = new Set(['NS', 'TBD', 'TBC', 'POSTP', 'PST', 'SUSP', '', 'NULL'])
+
+export function isFinished(event) {
+  return FINISHED.has(String(event?.status || '').toUpperCase())
+}
+
+export function isPostponed(event) {
+  if (event?.postponed) return true
+  return ['POSTP', 'PST', 'CANC'].includes(String(event?.status || '').toUpperCase())
+}
+
+/** Only kickoff-time proximity decides "in play"; statuses win when present. */
+export function isLive(event, { windowMinutes = 200 } = {}) {
+  if (!event) return false
+  const status = String(event.status || '').toUpperCase()
+  if (FINISHED.has(status)) return false
+  if (event.home?.score === null || event.away?.score === null) return false
+  const kickoff = new Date(event.kickoff)
+  if (Number.isNaN(kickoff.getTime())) return false
+  const minutes = (Date.now() - kickoff.getTime()) / 60000
+  return minutes > -5 && minutes < windowMinutes
+}
+
+/** Short, human status label shared by every score row. */
+export function statusLabel(event, kickoff) {
+  if (isLive(event)) return 'Live'
+  if (isFinished(event)) return 'Full time'
+  if (isPostponed(event)) return 'Postponed'
+  if (NOT_STARTED.has(String(event?.status || '').toUpperCase()) || Number.isNaN(kickoff?.getTime?.())) {
+    return Number.isNaN(kickoff?.getTime?.()) ? 'Time to be confirmed' : 'Not started'
+  }
+  return 'Not started'
+}

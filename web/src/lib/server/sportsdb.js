@@ -1,4 +1,5 @@
 import { SPORTS, SPORT_LIST, LEAGUES, PRIMARY_LEAGUES, getLeague } from '#lib/sports'
+import { isLive, isFinished, isPostponed, statusLabel } from '#lib/utils'
 import { cached, limit } from './cache'
 
 const BASE = 'https://www.thesportsdb.com/api/v1/json'
@@ -257,17 +258,11 @@ export function pickFeatured(liveNow, upcoming, recent) {
   return null
 }
 
-/** A match is treated as live when it starts within the last 3 hours and has a score. */
-export function isLive(event) {
-  if (!event) return false
-  const status = String(event.status || '').toUpperCase()
-  if (['FT', 'AET', 'PEN', 'FINISHED', 'POSTP', 'CANC'].includes(status)) return false
-  if (event.home.score === null || event.away.score === null) return false
-  const kickoff = new Date(event.kickoff)
-  if (Number.isNaN(kickoff.getTime())) return false
-  const minutes = (Date.now() - kickoff.getTime()) / 60000
-  return minutes > -5 && minutes < 200
-}
+/**
+ * Status handling is shared with the UI so the server and the browser never
+ * disagree about whether a match is live.
+ */
+export { isLive, isFinished, isPostponed, statusLabel }
 
 export function matchMinute(event) {
   const kickoff = new Date(event?.kickoff || '')
@@ -408,19 +403,31 @@ export async function getTodayBoard() {
     )
   ).filter((b) => b && (b.upcoming.length || b.results.length))
 
-  const all = boards.flatMap((b) => [...b.upcoming, ...b.results])
+  const all = dedupeEvents(boards.flatMap((b) => [...b.upcoming, ...b.results]))
   const { live, rest } = splitLiveEvents(all)
   const today = todayISO()
+  const now = Date.now()
+
+  const todayEvents = rest.filter((e) => e.date === today)
+  const shown = new Set(todayEvents.map((e) => e.id))
+  const upcoming = rest.filter((e) => !shown.has(e.id) && new Date(e.kickoff).getTime() > now)
+  const results = rest.filter((e) => !shown.has(e.id) && new Date(e.kickoff).getTime() <= now)
 
   return {
     boards,
     live,
-    todayEvents: rest.filter((e) => e.date === today),
-    upcoming: rest.filter((e) => new Date(e.kickoff).getTime() > Date.now()),
-    results: rest.filter((e) => new Date(e.kickoff).getTime() <= Date.now()),
+    todayEvents,
+    upcoming,
+    results,
     updatedAt: new Date().toISOString(),
     failed: boards.length === 0,
   }
+}
+
+function dedupeEvents(events) {
+  const map = new Map()
+  for (const event of events) if (event?.id) map.set(event.id, event)
+  return [...map.values()]
 }
 
 function splitLiveEvents(events) {

@@ -1,5 +1,5 @@
 <script>
-  import { formatDay, formatTime, roundLabel, cn } from '#lib/utils'
+  import { formatDay, formatTime, roundLabel, cn, isFinished, isLive, isPostponed, statusLabel } from '#lib/utils'
   import TeamBadge from '#components/brand/team-badge.svelte'
   import LiveDot from '#components/brand/live-dot.svelte'
 
@@ -12,33 +12,28 @@
   let { event, showLeague = true, showDay = false, class: className = '' } = $props()
 
   const kickoff = $derived(new Date(event?.kickoff || ''))
-  const status = $derived(String(event?.status || '').toUpperCase())
-  const finished = $derived(['FT', 'AET', 'PEN', 'FINISHED'].includes(status))
+  const finished = $derived(isFinished(event))
+  const live = $derived(isLive(event))
+  const postponed = $derived(isPostponed(event))
   const hasScore = $derived(event?.home?.score !== null && event?.away?.score !== null)
-  const live = $derived(
-    hasScore &&
-      !finished &&
-      !Number.isNaN(kickoff.getTime()) &&
-      Date.now() - kickoff.getTime() < 3 * 60 * 60 * 1000,
-  )
   const homeWon = $derived(finished && hasScore && event.home.score > event.away.score)
   const awayWon = $derived(finished && hasScore && event.away.score > event.home.score)
 
-  const label = $derived(
-    live
-      ? 'Live'
-      : finished
-        ? 'Full time'
-        : event?.postponed
-          ? 'Postponed'
-          : Number.isNaN(kickoff.getTime())
-            ? 'Time TBC'
-            : `${showDay ? `${formatDay(kickoff)} · ` : ''}${formatTime(kickoff)} UTC`,
+  // Screen-reader sentence: the visible row is compact, so spell the outcome out.
+  const spoken = $derived(
+    [
+      `${event.home.name} ${hasScore ? event.home.score : '–'}`,
+      `${event.away.name} ${hasScore ? event.away.score : '–'}`,
+      statusLabel(event, kickoff) === 'Not started' || statusLabel(event, kickoff) === 'Full time'
+        ? statusLabel(event, kickoff)
+        : `${statusLabel(event, kickoff)}${Number.isNaN(kickoff.getTime()) ? '' : `, ${formatDay(kickoff)} ${formatTime(kickoff)} UTC`}`,
+    ].join(', '),
   )
 </script>
 
 <a
   href={event ? `/match/${event.id}` : '#'}
+  aria-label={spoken}
   class={cn(
     'group flex flex-col gap-1.5 py-3 pl-3 pr-2.5 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:py-3.5 sm:pl-4 sm:pr-4',
     className,
@@ -97,20 +92,30 @@
       </span>
     </div>
 
-    <div class="mt-1.5 flex items-center gap-1.5 pl-[2.25rem] sm:hidden">
+    <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 pl-[2.25rem] sm:hidden" aria-hidden="true">
       {#if live}
         <LiveDot label="Live" />
       {:else}
-        <span class="text-[11px] text-muted-2">{label}</span>
+        <span class="text-[11px] text-muted-2">
+          {finished
+            ? 'Full time'
+            : postponed
+              ? 'Postponed'
+              : Number.isNaN(kickoff.getTime())
+                ? 'Time to be confirmed'
+                : `${showDay ? `${formatDay(kickoff)} · ` : ''}${formatTime(kickoff)} UTC`}
+        </span>
       {/if}
     </div>
   </div>
 
-  <div class="hidden shrink-0 flex-col items-end gap-0.5 sm:flex sm:w-24">
+  <div class="hidden shrink-0 flex-col items-end gap-0.5 sm:flex sm:w-24" aria-hidden="true">
     {#if live}
       <LiveDot label="Live" />
     {:else if finished}
       <span class="text-[11px] font-medium uppercase tracking-wide text-muted-2">Full time</span>
+    {:else if postponed}
+      <span class="text-[11px] font-medium uppercase tracking-wide text-muted-2">Postponed</span>
     {:else}
       <span class="text-[12px] text-muted">{formatTime(kickoff)}</span>
       <span class="text-[10px] uppercase tracking-wide text-muted-2">UTC</span>
