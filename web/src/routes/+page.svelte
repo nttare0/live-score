@@ -47,7 +47,7 @@
   {#if data.failed}
     <div class="mb-4 flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5">
       <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-      <p class="text-[13px] leading-relaxed text-muted">
+      <p class="text-[0.8125rem] leading-relaxed text-muted">
         Scores could not be loaded right now. This is usually temporary — pull to refresh or try
         again in a minute.
       </p>
@@ -67,12 +67,13 @@
         title="Live now"
         groups={liveGroups}
         liveCount={data.live.length}
+        open={true}
         emptyLabel="No matches are live at the moment."
       />
     {/if}
 
     {#if data.today.length}
-      <MatchBoard id="today" title="Today's matches" groups={data.today} />
+      <MatchBoard id="today" title="Today's matches" groups={data.today} open={true} />
     {/if}
 
     <MatchBoard
@@ -80,6 +81,8 @@
       title="Next up"
       subtitle="The next fixture from every competition we cover"
       groups={nextUpGroups}
+      open={data.today.length === 0}
+      lazy={true}
       emptyLabel="No upcoming fixtures were returned."
     />
 
@@ -88,6 +91,7 @@
         id="results"
         title="Latest results"
         groups={latestGroups}
+        lazy={true}
         emptyLabel="No recent results yet."
       />
     {/if}
@@ -102,9 +106,9 @@
               href="/{sport.slug}"
               class="flex h-full flex-col justify-between gap-2 rounded-xl border border-line bg-surface p-3 transition-colors hover:border-line-strong hover:bg-surface-2 sm:p-4"
             >
-              <span class="text-[14px] font-semibold text-foreground">{sport.label}</span>
-              <span class="text-[11px] leading-snug text-muted-2">{sport.leagues} competitions</span>
-              <span class="flex items-center gap-1 text-[12px] font-medium text-accent">
+              <span class="text-[0.875rem] font-semibold text-foreground">{sport.label}</span>
+              <span class="text-[0.6875rem] leading-snug text-muted-2">{sport.leagues} competitions</span>
+              <span class="flex items-center gap-1 text-[0.75rem] font-medium text-accent">
                 Open <ArrowRight class="size-3" aria-hidden="true" />
               </span>
             </a>

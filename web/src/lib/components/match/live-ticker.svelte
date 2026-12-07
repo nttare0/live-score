@@ -56,14 +56,14 @@
 
 <section aria-labelledby="ticker-title" class="overflow-hidden rounded-card border border-line bg-surface">
   <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-    <h2 id="ticker-title" class="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+    <h2 id="ticker-title" class="flex items-center gap-2 text-[0.8125rem] font-semibold text-foreground">
       <LiveDot label="Ticker" />
       <span class="font-normal text-muted-2">auto-refresh</span>
     </h2>
     <button
       type="button"
       onclick={refresh}
-      class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-2 transition-colors hover:text-foreground"
+      class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[0.625rem] uppercase tracking-[0.1em] text-muted-2 transition-colors hover:text-foreground"
       aria-label="Refresh scores now"
     >
       <RefreshCw class={cn('size-3', polling && 'animate-spin')} />
@@ -85,19 +85,19 @@
         <li class={cn('border-line sm:border-b', pulse && 'animate-rise')}>
           <a href={`/match/${event.id}`} class="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2">
             <span class="min-w-0 flex-1">
-              <span class="block truncate font-mono text-[9px] uppercase tracking-[0.12em] text-muted-2">
+              <span class="block truncate font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-muted-2">
                 {event.league}
               </span>
               <span class="mt-0.5 flex items-center gap-2">
                 <TeamBadge src={event.home.badge} name={event.home.name} size="xs" />
-                <span class="truncate text-[12px] text-foreground">{event.home.name}</span>
+                <span class="truncate text-[0.75rem] text-foreground">{event.home.name}</span>
               </span>
               <span class="mt-0.5 flex items-center gap-2">
                 <TeamBadge src={event.away.badge} name={event.away.name} size="xs" />
-                <span class="truncate text-[12px] text-foreground">{event.away.name}</span>
+                <span class="truncate text-[0.75rem] text-foreground">{event.away.name}</span>
               </span>
             </span>
-            <span class="tabular flex flex-col items-end gap-0.5 font-mono text-[13px] font-semibold text-foreground">
+            <span class="tabular flex flex-col items-end gap-0.5 font-mono text-[0.8125rem] font-semibold text-foreground">
               <span>{event.home.score}</span>
               <span>{event.away.score}</span>
             </span>

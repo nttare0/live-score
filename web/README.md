@@ -27,6 +27,51 @@ page is fetched from TheSportsDB at request time. Because the free tier is rate 
 verbatim JSON of previously fetched responses as a last-resort fallback — live responses always
 take precedence, and the file contains no invented values.
 
+## Platform standards applied
+
+Two upstream references shaped the front end. Neither is vendored: the patterns
+were re-implemented in Svelte 5, in this project's own tokens.
+
+**[Astryx](https://github.com/meta/astryx) (Meta design system)** — the token
+architecture, not the React components:
+
+- a semantic colour layer split into surfaces, text, borders, accent and status
+  roles, where every status fill ships a matching `on-*` colour so text on it
+  keeps contrast (`src/app.css`);
+- the radius scale `inner -> element -> container -> page`, derived from one
+  base value instead of ad-hoc pixel radii;
+- a single focus-ring definition (`--focus-outline-*`) consumed by every
+  `:focus-visible` rule;
+- motion expressed as duration *bands* (fast/medium) plus named easings
+  (`--ease-standard`, `--ease-exit`) rather than one-off transitions.
+
+**[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance-src)
+(Google Chrome)** — platform behaviour over JavaScript:
+
+- `respect-os-text-scale`: a `<meta name="text-scale">` opt-in, all typography
+  in `rem`, no `html { font-size }` override, and `em`-based breakpoints so
+  layout follows the reader's text size.
+- `dark-mode-toggle`: the theme lives in `<meta name="color-scheme">`, CSS maps
+  it back onto `color-scheme` with `:has()`, colours resolve through
+  `light-dark()`, and the toggle offers System / Light / Dark. With JS disabled
+  the page still follows the system preference.
+- `responsive-table`: one semantic `<table>` that adapts by *container* query
+  (`container-type: inline-size`), with sticky column headers and cells that
+  name their own column when stacked.
+- `responsive-disclosure` / `accordion`: score boards are native `<details>`
+  elements — browser-owned state, find-in-page expansion, no JS.
+- `declarative-dialog-popover-control`: the "More sports" menu is a native
+  Popover, so it lives in the top layer and dismisses itself on light dismiss
+  and Escape.
+- `form-factor-adaptation`: a 24px target minimum that rises to 44px under
+  `pointer: coarse`, container queries for component layout, fluid `clamp()`
+  sizing, and `text-wrap: balance` on headings.
+- `optimize-image-priority`: crests carry intrinsic dimensions and an aspect
+  ratio; only the featured match's crests are `fetchpriority="high"`, the rest
+  are lazy.
+- `same-document-transitions`: page changes cross-fade with the View
+  Transitions API, skipped entirely under `prefers-reduced-motion`.
+
 ## Accessibility and layout
 
 - Mobile-first: a horizontal sport switcher on phones, a single-column score list that never

@@ -8,16 +8,16 @@
   let { variant = 'default', class: className = '', children, ...rest } = $props()
 
   const base =
-    'inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[11px] font-medium ' +
+    'inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[0.6875rem] font-medium ' +
     'tracking-wide whitespace-nowrap [&_svg]:size-3'
 
   const variants = {
     default: 'border-transparent bg-surface-2 text-muted',
     outline: 'border-line bg-transparent text-muted',
     accent: 'border-transparent bg-accent-soft text-accent',
-    live: 'border-transparent bg-live text-white',
-    win: 'border-transparent bg-win text-[oklch(0.16_0.03_158)]',
-    loss: 'border-transparent bg-loss text-white',
+    live: 'border-transparent bg-live text-[var(--color-on-live)]',
+    win: 'border-transparent bg-win text-[var(--color-on-success)]',
+    loss: 'border-transparent bg-loss text-[var(--color-on-error)]',
     draw: 'border-transparent bg-surface-3 text-muted',
     solid: 'border-transparent bg-foreground text-background',
   }

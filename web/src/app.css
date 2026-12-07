@@ -2,68 +2,150 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-/* Light theme is opt-in via `.light` on <html>; dark is the default. */
-
 /*
  * Design tokens.
- * Dark is the default and the primary design. Light is an alternative.
- * Both share the same semantic names so every component is theme-agnostic.
+ *
+ * The architecture follows Meta's Astryx design system (github.com/meta/astryx):
+ * a semantic layer of CSS custom properties, a fixed radius scale
+ * (inner -> element -> container -> page), one focus-ring definition for the
+ * whole system, and motion expressed as duration *bands* plus named easings.
+ * Status roles carry a matching `on-*` colour so text on a status fill always
+ * meets contrast.
+ *
+ * Values themselves are resolved with `light-dark()`, the pattern recommended
+ * by Google Chrome's Modern Web Guidance: one declaration per token instead of
+ * a duplicated dark palette, and the browser picks the side that matches the
+ * `color-scheme` in effect. Dark is this product's default, so `color-scheme`
+ * starts at `dark` and the toggle moves it between `dark` and `light`.
  */
-:root,
-.dark {
-  --background: oklch(0.145 0.004 260);
-  --foreground: oklch(0.975 0.001 250);
-  --surface: oklch(0.185 0.005 260);
-  --surface-2: oklch(0.215 0.006 260);
-  --surface-3: oklch(0.255 0.007 260);
-  --line: oklch(0.285 0.007 260);
-  --line-strong: oklch(0.38 0.008 260);
-  --muted: oklch(0.78 0.007 260);
-  --muted-2: oklch(0.66 0.007 260);
-  --ink: oklch(0.975 0.001 250);
+:root {
+  color-scheme: dark;
 
-  --accent: oklch(0.75 0.14 250);
-  --accent-hover: oklch(0.82 0.13 250);
-  --accent-ink: oklch(0.16 0.02 260);
-  --accent-soft: oklch(0.27 0.05 255);
+  /* --- Surfaces ------------------------------------------------------- */
+  --color-background-body: light-dark(oklch(0.985 0.001 250), oklch(0.145 0.004 260));
+  --color-background-surface: light-dark(oklch(1 0 0), oklch(0.185 0.005 260));
+  --color-background-muted: light-dark(oklch(0.965 0.002 250), oklch(0.215 0.006 260));
+  --color-background-sunken: light-dark(oklch(0.935 0.003 250), oklch(0.255 0.007 260));
+  --color-background-overlay: light-dark(oklch(0 0 0 / 0.45), oklch(0 0 0 / 0.62));
 
-  --live: oklch(0.7 0.2 27);
-  --live-soft: oklch(0.27 0.08 27);
-  --win: oklch(0.78 0.15 158);
-  --loss: oklch(0.7 0.18 27);
-  --draw: oklch(0.66 0.008 260);
-  --gold: oklch(0.82 0.13 84);
+  /* --- Text ----------------------------------------------------------- */
+  --color-text-primary: light-dark(oklch(0.19 0.006 260), oklch(0.975 0.001 250));
+  --color-text-secondary: light-dark(oklch(0.42 0.008 260), oklch(0.78 0.007 260));
+  --color-text-tertiary: light-dark(oklch(0.52 0.007 260), oklch(0.66 0.007 260));
+  --color-text-disabled: light-dark(oklch(0.7 0.006 260), oklch(0.5 0.007 260));
 
-  --radius: 0.75rem;
-  --grid-line: oklch(0.975 0.001 250 / 0.05);
+  /* --- Borders -------------------------------------------------------- */
+  --color-border-default: light-dark(oklch(0.895 0.004 250), oklch(0.285 0.007 260));
+  --color-border-strong: light-dark(oklch(0.8 0.006 250), oklch(0.38 0.008 260));
+
+  /* --- Accent --------------------------------------------------------- */
+  --color-accent: light-dark(oklch(0.48 0.15 262), oklch(0.75 0.14 250));
+  --color-accent-hover: light-dark(oklch(0.42 0.16 262), oklch(0.82 0.13 250));
+  --color-accent-muted: light-dark(oklch(0.94 0.03 262), oklch(0.27 0.05 255));
+  --color-on-accent: light-dark(oklch(1 0 0), oklch(0.16 0.02 260));
+
+  /* --- Status: live / win / loss / draw / warning ---------------------- */
+  --color-live: light-dark(oklch(0.55 0.23 27), oklch(0.7 0.2 27));
+  --color-live-muted: light-dark(oklch(0.95 0.03 27), oklch(0.27 0.08 27));
+  --color-on-live: light-dark(oklch(1 0 0), oklch(0.15 0.02 27));
+
+  --color-success: light-dark(oklch(0.47 0.14 155), oklch(0.78 0.15 158));
+  --color-on-success: light-dark(oklch(1 0 0), oklch(0.16 0.03 158));
+  --color-error: light-dark(oklch(0.55 0.2 27), oklch(0.7 0.18 27));
+  --color-on-error: light-dark(oklch(1 0 0), oklch(0.15 0.02 27));
+  --color-warning: light-dark(oklch(0.58 0.13 82), oklch(0.82 0.13 84));
+  --color-on-warning: light-dark(oklch(1 0 0), oklch(0.18 0.03 84));
+  --color-neutral: light-dark(oklch(0.5 0.008 260), oklch(0.66 0.008 260));
+
+  /* --- Radius scale (Astryx: inner -> element -> container -> page) ---- */
+  --radius-base: 4px;
+  --radius-inner: var(--radius-base);
+  --radius-element: calc(var(--radius-base) * 2);
+  --radius-container: calc(var(--radius-base) * 3);
+  --radius-page: calc(var(--radius-base) * 7);
+  --radius-full: 9999px;
+
+  /* --- Spacing: rem so gaps grow with the reader's text size ---------- */
+  --spacing-0-5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+
+  /* --- Touch targets: 24px minimum, 44px on touch (MWG form-factor) ---- */
+  --target-size: 24px;
+
+  /* --- Focus ring: one definition for the whole system ----------------- */
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 3px;
+  --focus-outline-color: var(--color-accent);
+
+  /* --- Motion (Astryx duration bands + named easings) ------------------ */
+  --duration-fast-min: 130ms;
+  --duration-fast: 175ms;
+  --duration-fast-max: 230ms;
+  --duration-medium-min: 310ms;
+  --duration-medium: 410ms;
+  --duration-medium-max: 550ms;
+  --ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
+
+  --grid-line: light-dark(oklch(0.19 0.006 260 / 0.05), oklch(0.975 0.001 250 / 0.05));
 }
 
-.light {
-  --background: oklch(0.985 0.001 250);
-  --foreground: oklch(0.19 0.006 260);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.965 0.002 250);
-  --surface-3: oklch(0.935 0.003 250);
-  --line: oklch(0.895 0.004 250);
-  --line-strong: oklch(0.8 0.006 250);
-  --muted: oklch(0.42 0.008 260);
-  --muted-2: oklch(0.52 0.007 260);
-  --ink: oklch(0.19 0.006 260);
+/*
+ * The theme override is driven by the `color-scheme` meta tag, exactly as the
+ * Modern Web Guidance dark-mode guide prescribes: the meta is the source of
+ * truth, CSS maps it back onto the property, and no JS class is required for
+ * the page to honour the user's system preference when the script never runs.
+ */
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
 
-  --accent: oklch(0.48 0.15 262);
-  --accent-hover: oklch(0.42 0.16 262);
-  --accent-ink: oklch(1 0 0);
-  --accent-soft: oklch(0.94 0.03 262);
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
 
-  --live: oklch(0.55 0.23 27);
-  --live-soft: oklch(0.95 0.03 27);
-  --win: oklch(0.47 0.14 155);
-  --loss: oklch(0.55 0.2 27);
-  --draw: oklch(0.5 0.008 260);
-  --gold: oklch(0.58 0.13 82);
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
 
-  --radius: 0.75rem;
-  --grid-line: oklch(0.19 0.006 260 / 0.05);
+@theme inline {
+  --color-background: var(--color-background-body);
+  --color-foreground: var(--color-text-primary);
+  --color-surface: var(--color-background-surface);
+  --color-surface-2: var(--color-background-muted);
+  --color-surface-3: var(--color-background-sunken);
+  --color-line: var(--color-border-default);
+  --color-line-strong: var(--color-border-strong);
+  --color-muted: var(--color-text-secondary);
+  --color-muted-2: var(--color-text-tertiary);
+  --color-ink: var(--color-text-primary);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-ink: var(--color-on-accent);
+  --color-accent-soft: var(--color-accent-muted);
+  --color-live: var(--color-live);
+  --color-live-soft: var(--color-live-muted);
+  --color-win: var(--color-success);
+  --color-loss: var(--color-error);
+  --color-draw: var(--color-neutral);
+  --color-gold: var(--color-warning);
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-sm: var(--radius-inner);
+  --radius-md: var(--radius-element);
+  --radius-lg: var(--radius-container);
+  --radius-xl: var(--radius-page);
+  --radius-card: var(--radius-container);
 }
 
 @theme inline {
@@ -91,7 +173,6 @@
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --radius-card: var(--radius);
 }
 
 @layer base {
@@ -99,33 +180,59 @@
     border-color: var(--line);
   }
 
+  /*
+   * The root font size is deliberately left to the browser. Modern Web Guidance's
+   * "respect OS text scale" guidance requires it: the text-scale opt-in in
+   * app.html only works when we never pin `html { font-size }`.
+   */
   html {
     -webkit-text-size-adjust: 100%;
-    color-scheme: dark;
-    scroll-padding-top: 4.5rem;
-  }
-
-  html.light {
-    color-scheme: light;
+    scroll-padding-block-start: 5rem;
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: var(--color-background-body);
+    color: var(--color-text-primary);
     font-family: var(--font-sans);
     font-feature-settings: "ss01" on, "cv11" on;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* Headings wrap nicely instead of leaving orphan words on a phone. */
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   ::selection {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  /* One focus ring for the whole system, styled from tokens. */
+  :where(:focus-visible) {
+    outline: var(--focus-outline-width) solid var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+    border-radius: var(--radius-inner);
+  }
+
+  /*
+   * Every interactive control gets a 24px floor, and 44px on touch screens.
+   * Inline links inside sentences are exempt, which is why this only targets
+   * standalone controls.
+   */
+  :where(
+    button,
+    select,
+    textarea,
+    input:not([type='checkbox'], [type='radio']),
+    [role='button'],
+    nav a
+  ) {
+    min-block-size: var(--target-size);
   }
 
   /* Numerals line up in score tables. */
@@ -134,23 +241,33 @@
     font-feature-settings: "tnum" on;
   }
 
+  /*
+   * Page shell. Breakpoints are in `em`, not `px`, so they respond to the
+   * user's text scale as well as the viewport (MWG: respect OS text scale).
+   * Padding uses the flow-relative property so RTL locales work unchanged.
+   */
   .shell {
     width: 100%;
-    max-width: 76rem;
+    max-inline-size: 76rem;
     margin-inline: auto;
-    padding-inline: 0.875rem;
+    padding-inline: max(0.875rem, env(safe-area-inset-left), env(safe-area-inset-right));
   }
 
-  @media (min-width: 480px) {
+  @media (min-width: 30em) {
     .shell {
       padding-inline: 1.25rem;
     }
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48em) {
     .shell {
       padding-inline: 2rem;
     }
+  }
+
+  /* Named container so score boards adapt to their own width, not the viewport. */
+  .board-container {
+    container: board / inline-size;
   }
 
   /* Rows must never force a horizontal scrollbar on a 320px phone. */
@@ -217,11 +334,37 @@
     letter-spacing: -0.01em;
   }
 
+  /*
+   * View transitions between pages. The duration tokens come from the same
+   * motion scale as everything else, and the whole effect is removed when the
+   * reader prefers reduced motion.
+   */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-fast);
+    animation-timing-function: var(--ease-standard);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-live-pulse,
     .animate-rise,
     .skeleton {
       animation: none;
     }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Scrollbars pick up the palette instead of the OS default grey. */
+  * {
+    scrollbar-color: var(--color-border-strong) transparent;
   }
 }

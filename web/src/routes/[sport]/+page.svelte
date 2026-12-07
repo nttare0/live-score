@@ -53,7 +53,7 @@
   {#if data.unavailable}
     <div class="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5">
       <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-      <p class="text-[13px] leading-relaxed text-muted">
+      <p class="text-[0.8125rem] leading-relaxed text-muted">
         The feed for {data.sport.label} did not respond. This is usually a short outage — refresh in
         a moment and the boards will fill in.
       </p>
@@ -80,7 +80,7 @@
 
   <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
     <div id="fixtures" class="min-w-0 space-y-6 scroll-mt-32 sm:space-y-8">
-      {#each data.boards as board (board.id)}
+      {#each data.boards as board, index (board.id)}
         {#if board.live.length}
           <MatchBoard
             id="live-{board.id}"
@@ -95,6 +95,8 @@
           id="fixtures-{board.id}"
           title={board.league.name}
           subtitle="{board.league.country} · next fixtures"
+          open={index === 0}
+          lazy={index !== 0}
           groups={board.upcoming}
           emptyLabel={board.empty
             ? 'No fixtures were returned for this competition.'
@@ -106,14 +108,15 @@
             id="results-{board.id}"
             title="{board.league.name} · results"
             groups={board.results}
+            lazy={true}
           />
         {/if}
       {/each}
 
       {#if data.boards.length === 0}
         <div class="rounded-xl border border-line bg-surface px-4 py-10 text-center">
-          <p class="text-[14px] font-medium text-foreground">No competitions available</p>
-          <p class="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted">
+          <p class="text-[0.875rem] font-medium text-foreground">No competitions available</p>
+          <p class="mx-auto mt-1 max-w-sm text-[0.8125rem] leading-relaxed text-muted">
             We could not load any {data.sport.label} competitions. Please try again shortly.
           </p>
         </div>
@@ -124,7 +127,7 @@
       <div id="standings" class="scroll-mt-32 space-y-4">
         <SectionHead title="Standings" hint="Latest published season" />
         {#if data.tables.length === 0}
-          <p class="rounded-xl border border-line bg-surface px-4 py-5 text-[13px] leading-relaxed text-muted">
+          <p class="rounded-xl border border-line bg-surface px-4 py-5 text-[0.8125rem] leading-relaxed text-muted">
             Standings are not published for {data.sport.label} on the free data tier. Fixtures and
             results above are complete.
           </p>
@@ -137,12 +140,12 @@
       <div>
         <SectionHead title="Competitions" hint="Covered for {data.sport.label}" />
         <ul class="overflow-hidden rounded-xl border border-line bg-surface">
-          {#each data.boards as board (board.id)}
+          {#each data.boards as board, index (board.id)}
             <li
               class="flex items-center justify-between gap-3 border-b border-line px-3.5 py-2.5 last:border-0"
             >
-              <span class="min-w-0 truncate text-[13px] text-foreground">{board.league.name}</span>
-              <span class="shrink-0 font-mono text-[10px] uppercase tracking-widest text-muted-2">
+              <span class="min-w-0 truncate text-[0.8125rem] text-foreground">{board.league.name}</span>
+              <span class="shrink-0 font-mono text-[0.625rem] uppercase tracking-widest text-muted-2">
                 {board.league.short}
               </span>
             </li>

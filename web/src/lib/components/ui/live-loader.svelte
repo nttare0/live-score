@@ -8,7 +8,7 @@
   let { title = 'Loading', subtitle = '', size = 'md', class: className = '' } = $props()
 
   const sizes = {
-    sm: { box: 'size-14', title: 'text-xs font-medium', sub: 'text-[11px]', gap: 'space-y-1.5' },
+    sm: { box: 'size-14', title: 'text-xs font-medium', sub: 'text-[0.6875rem]', gap: 'space-y-1.5' },
     md: { box: 'size-20', title: 'text-sm font-medium', sub: 'text-xs', gap: 'space-y-2' },
     lg: { box: 'size-28', title: 'text-base font-medium', sub: 'text-sm', gap: 'space-y-3' },
   }

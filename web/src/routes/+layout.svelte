@@ -1,27 +1,10 @@
 <script>
   import '../app.css'
-  import { onMount } from 'svelte'
   import Header from '#components/layout/header.svelte'
   import Footer from '#components/layout/footer.svelte'
   import CommandPalette from '#components/layout/command-palette.svelte'
 
   let { children, data } = $props()
-
-  let theme = $state('dark')
-
-  onMount(() => {
-    theme = document.documentElement.classList.contains('light') ? 'light' : 'dark'
-  })
-
-  function toggleTheme() {
-    theme = theme === 'dark' ? 'light' : 'dark'
-    const dark = theme === 'dark'
-    document.documentElement.classList.toggle('dark', dark)
-    document.documentElement.classList.toggle('light', !dark)
-    try {
-      localStorage.setItem('ls-theme', theme)
-    } catch {}
-  }
 
   let paletteOpen = $state(false)
 
@@ -43,12 +26,7 @@
 </a>
 
 <div class="flex min-h-dvh flex-col no-x-overflow">
-  <Header
-    {theme}
-    onToggle={toggleTheme}
-    onSearch={() => (paletteOpen = true)}
-    headlines={data?.headlines ?? []}
-  />
+  <Header onSearch={() => (paletteOpen = true)} headlines={data?.headlines ?? []} />
 
   <div id="main" class="flex-1">
     {@render children()}

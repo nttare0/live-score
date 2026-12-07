@@ -21,21 +21,21 @@
         {#if live}
           <LiveDot label="Live" />
         {:else}
-          <span class="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
+          <span class="rounded bg-surface-3 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">
             {finished ? 'Result' : postponed ? 'Postponed' : label}
           </span>
         {/if}
-        <span class="truncate text-[12px] text-muted">{event.league}</span>
+        <span class="truncate text-[0.75rem] text-muted">{event.league}</span>
       </div>
-      <span class="text-[11px] text-muted-2">{roundLabel(event)}</span>
+      <span class="text-[0.6875rem] text-muted-2">{roundLabel(event)}</span>
     </div>
 
     <div class="px-4 py-4 sm:px-5">
       <!-- Teams and score -->
       <div class="grid grid-cols-[1fr_auto] items-center gap-y-3">
         <div class="flex min-w-0 items-center gap-3">
-          <TeamBadge src={event.home.badge} name={event.home.name} size="md" />
-          <span class="min-w-0 truncate text-[15px] font-semibold text-foreground sm:text-base">
+          <TeamBadge src={event.home.badge} name={event.home.name} size="md" priority="high" />
+          <span class="min-w-0 truncate text-[0.9375rem] font-semibold text-foreground sm:text-base">
             {event.home.name}
           </span>
         </div>
@@ -44,8 +44,8 @@
         </span>
 
         <div class="flex min-w-0 items-center gap-3">
-          <TeamBadge src={event.away.badge} name={event.away.name} size="md" />
-          <span class="min-w-0 truncate text-[15px] font-semibold text-foreground sm:text-base">
+          <TeamBadge src={event.away.badge} name={event.away.name} size="md" priority="high" />
+          <span class="min-w-0 truncate text-[0.9375rem] font-semibold text-foreground sm:text-base">
             {event.away.name}
           </span>
         </div>
@@ -54,7 +54,7 @@
         </span>
       </div>
 
-      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
+      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-muted">
         <span>
           {formatDay(kickoff)} · {formatTime(kickoff)} UTC
         </span>
@@ -68,7 +68,7 @@
 
       <a
         href={`/match/${event.id}`}
-        class="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-surface-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-3 sm:w-auto sm:self-start sm:px-4"
+        class="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-surface-2 text-[0.8125rem] font-medium text-foreground transition-colors hover:bg-surface-3 sm:w-auto sm:self-start sm:px-4"
       >
         Match details
         <ArrowRight class="size-3.5" aria-hidden="true" />

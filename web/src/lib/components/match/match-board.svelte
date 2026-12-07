@@ -1,11 +1,14 @@
 <script>
   import { cn } from '#lib/utils'
   import FixtureRow from './fixture-row.svelte'
-  import { ChevronRight } from '@lucide/svelte'
+  import Disclosure from '#components/ui/disclosure.svelte'
 
   /**
    * A titled list of matches. `groups` is an array of { key, label, events }.
-   * Every board is a plain section so screen readers can jump between them.
+   *
+   * Rendered as native `<details>` disclosures so a page with six competitions
+   * opens compact and expands to what the reader wants, with no JS, full
+   * find-in-page support and correct screen-reader semantics.
    */
   let {
     id = 'board',
@@ -14,39 +17,32 @@
     groups = [],
     liveCount = 0,
     emptyLabel = 'No matches to show.',
-    action = null,
+    open = false,
+    lazy = false,
     class: className = '',
   } = $props()
+
+  const total = $derived(groups.reduce((n, g) => n + g.events.length, 0))
+  const headingId = $derived(`${id}-heading`)
 </script>
 
-<section {id} class={cn('scroll-mt-28', className)} aria-labelledby="{id}-heading">
-  <div class="mb-2 flex items-baseline justify-between gap-3 px-1">
-    <div class="min-w-0">
-      <h2 id="{id}-heading" class="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-foreground">
-        {title}
-        {#if liveCount > 0}
-          <span class="rounded-full bg-live-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-live">
-            {liveCount} live
-          </span>
-        {/if}
-      </h2>
-      {#if subtitle}
-        <p class="mt-0.5 text-[12px] text-muted-2">{subtitle}</p>
-      {/if}
-    </div>
-    {#if action}
-      {@render action()}
-    {/if}
-  </div>
+<section class={cn('board-container scroll-mt-32', className)} aria-labelledby={headingId}>
+  <h2 id={headingId} class="sr-only">{title}</h2>
 
-  <div class="overflow-hidden rounded-xl border border-line bg-surface">
+  <Disclosure {id} {open} {lazy} title={title} count={total} {liveCount}>
+    {#if subtitle}
+      <p class="border-b border-line bg-surface-2/60 px-3 py-1.5 text-[0.75rem] text-muted-2 sm:px-4">
+        {subtitle}
+      </p>
+    {/if}
+
     {#if groups.length === 0}
-      <p class="px-4 py-8 text-center text-[13px] text-muted">{emptyLabel}</p>
+      <p class="px-4 py-8 text-center text-[0.8125rem] text-muted">{emptyLabel}</p>
     {:else}
       {#each groups as group (group.key)}
         <div class="flex items-center justify-between gap-3 bg-surface-2/70 px-3 py-1.5 sm:px-4">
-          <h3 class="text-[11px] font-semibold uppercase tracking-wide text-muted-2">{group.label}</h3>
-          <span class="text-[11px] text-muted-2">
+          <h3 class="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-2">{group.label}</h3>
+          <span class="text-[0.6875rem] tabular-nums text-muted-2">
             {group.events.length} {group.events.length === 1 ? 'match' : 'matches'}
           </span>
         </div>
@@ -59,5 +55,5 @@
         </ul>
       {/each}
     {/if}
-  </div>
+  </Disclosure>
 </section>

@@ -16,7 +16,7 @@
 <main class="shell py-6 sm:py-8">
   <a
     href="/"
-    class="inline-flex min-h-10 items-center gap-1.5 rounded-md text-[12px] font-medium text-muted transition-colors hover:text-foreground"
+    class="inline-flex min-h-10 items-center gap-1.5 rounded-md text-[0.75rem] font-medium text-muted transition-colors hover:text-foreground"
   >
     <ArrowLeft class="size-3.5" aria-hidden="true" />
     All scores
@@ -27,9 +27,9 @@
     <div class="relative flex flex-col items-start gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
       <TeamBadge src={team.badge} name={team.name} size="xl" class="ring-1 ring-line" />
       <div class="min-w-0">
-        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-2">{team.league}</p>
+        <p class="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">{team.league}</p>
         <h1 class="mt-1 text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">{team.name}</h1>
-        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
+        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-muted">
           {#if team.stadium}
             <span class="inline-flex items-center gap-1.5"><MapPin class="size-3.5 shrink-0 text-muted-2" aria-hidden="true" />{team.stadium}</span>
           {/if}
@@ -69,7 +69,7 @@
 
     <aside>
       <div class="rounded-xl border border-line bg-surface p-4">
-        <h2 class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-2">Club profile</h2>
+        <h2 class="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">Club profile</h2>
         {#if team.description}
           <p class="mt-2 text-[12.5px] leading-relaxed text-muted">{team.description}</p>
         {:else}

@@ -42,9 +42,9 @@
   <div class="min-w-0">
     {#if showLeague}
       <div class="mb-1.5 flex items-center gap-1.5 sm:hidden">
-        <span class="truncate text-[11px] font-medium text-muted-2">{event.league}</span>
+        <span class="truncate text-[0.6875rem] font-medium text-muted-2">{event.league}</span>
         <span aria-hidden="true" class="text-muted-2">·</span>
-        <span class="shrink-0 text-[11px] text-muted-2">{roundLabel(event)}</span>
+        <span class="shrink-0 text-[0.6875rem] text-muted-2">{roundLabel(event)}</span>
       </div>
     {/if}
 
@@ -53,14 +53,14 @@
         <TeamBadge src={event.home.badge} name={event.home.name} size="sm" />
       </span>
       <span
-        class="min-w-0 flex-1 truncate text-[14px] leading-tight sm:text-[13.5px] {homeWon
+        class="min-w-0 flex-1 truncate text-[0.875rem] leading-tight sm:text-[13.5px] {homeWon
           ? 'font-semibold text-foreground'
           : 'text-foreground/90'}"
       >
         {event.home.name}
       </span>
       <span
-        class="score w-6 shrink-0 text-right text-[15px] font-semibold {homeWon
+        class="score w-6 shrink-0 text-right text-[0.9375rem] font-semibold {homeWon
           ? 'text-foreground'
           : hasScore
             ? 'text-foreground'
@@ -75,14 +75,14 @@
         <TeamBadge src={event.away.badge} name={event.away.name} size="sm" />
       </span>
       <span
-        class="min-w-0 flex-1 truncate text-[14px] leading-tight sm:text-[13.5px] {awayWon
+        class="min-w-0 flex-1 truncate text-[0.875rem] leading-tight sm:text-[13.5px] {awayWon
           ? 'font-semibold text-foreground'
           : 'text-foreground/90'}"
       >
         {event.away.name}
       </span>
       <span
-        class="score w-6 shrink-0 text-right text-[15px] font-semibold {awayWon
+        class="score w-6 shrink-0 text-right text-[0.9375rem] font-semibold {awayWon
           ? 'text-foreground'
           : hasScore
             ? 'text-foreground'
@@ -96,7 +96,7 @@
       {#if live}
         <LiveDot label="Live" />
       {:else}
-        <span class="text-[11px] text-muted-2">
+        <span class="text-[0.6875rem] text-muted-2">
           {finished
             ? 'Full time'
             : postponed
@@ -113,12 +113,12 @@
     {#if live}
       <LiveDot label="Live" />
     {:else if finished}
-      <span class="text-[11px] font-medium uppercase tracking-wide text-muted-2">Full time</span>
+      <span class="text-[0.6875rem] font-medium uppercase tracking-wide text-muted-2">Full time</span>
     {:else if postponed}
-      <span class="text-[11px] font-medium uppercase tracking-wide text-muted-2">Postponed</span>
+      <span class="text-[0.6875rem] font-medium uppercase tracking-wide text-muted-2">Postponed</span>
     {:else}
-      <span class="text-[12px] text-muted">{formatTime(kickoff)}</span>
-      <span class="text-[10px] uppercase tracking-wide text-muted-2">UTC</span>
+      <span class="text-[0.75rem] text-muted">{formatTime(kickoff)}</span>
+      <span class="text-[0.625rem] uppercase tracking-wide text-muted-2">UTC</span>
     {/if}
   </div>
 </a>

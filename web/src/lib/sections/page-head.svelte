@@ -35,7 +35,7 @@
   <div class="shell relative py-5 sm:py-8">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
       <div class="min-w-0">
-        <p class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-2">
+        <p class="flex items-center gap-2 font-mono text-[0.625rem] uppercase tracking-[0.18em] text-muted-2">
           <span class="size-1 rounded-full bg-live" aria-hidden="true"></span>
           {eyebrow}
         </p>
@@ -43,7 +43,7 @@
           {title}
         </h1>
         {#if description}
-          <p class="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-muted sm:text-[13px]">
+          <p class="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-muted sm:text-[0.8125rem]">
             {description}
           </p>
         {/if}
@@ -54,14 +54,14 @@
           <dl class="flex items-center gap-3 sm:gap-4">
             {#each meta as item (item.label)}
               <div class="flex flex-col">
-                <dt class="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-2">{item.label}</dt>
-                <dd class="tabular font-mono text-[15px] font-medium text-foreground">{item.value}</dd>
+                <dt class="font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-muted-2">{item.label}</dt>
+                <dd class="tabular font-mono text-[0.9375rem] font-medium text-foreground">{item.value}</dd>
               </div>
             {/each}
           </dl>
         {/if}
         {#if stamp}
-          <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[10px] text-muted">
+          <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[0.625rem] text-muted">
             <RefreshCw class="size-3" />
             {stamp} UTC
           </span>
