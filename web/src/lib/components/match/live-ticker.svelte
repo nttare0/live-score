@@ -16,7 +16,7 @@
   const events = $derived(snapshot ?? initial)
   let updatedAt = $state(null)
   let polling = $state(false)
-  let firstFetch = $state(initial.length === 0)
+  const needsFirstFetch = $derived(initial.length === 0)
   let pulse = $state(false)
 
   async function refresh() {
@@ -38,7 +38,6 @@
       /* keep the last good snapshot */
     } finally {
       polling = false
-      firstFetch = false
     }
   }
 
@@ -73,7 +72,7 @@
   </div>
 
   {#if events.length === 0}
-    {#if firstFetch && polling}
+    {#if needsFirstFetch && polling}
       <LiveLoader size="sm" title="Fetching the live board" class="py-6" />
     {:else}
       <p class="px-4 py-6 text-center text-[12.5px] text-muted">
