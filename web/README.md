@@ -10,7 +10,8 @@ root; this app is self-contained in `web/`.
 cd web
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # production build (Vercel adapter)
+npm run build      # production build
+npm run deploy     # build + wrangler deploy (Cloudflare Workers)
 ```
 
 Optional environment:
@@ -22,6 +23,18 @@ Optional environment:
 
 `SPORTSDB_MOCK=1 npm run dev` shows the full UI with sample fixtures and tables, and the
 header labels it as demo data.
+
+## Deploying
+
+The build targets **Cloudflare Workers** via `@sveltejs/adapter-cloudflare`.
+
+- `web/wrangler.jsonc` holds the worker name (`live-score`), the static asset binding and
+  `nodejs_compat`.
+- Root `package.json` forwards the provider's build command into `web/`, so a Cloudflare build
+  with **root directory `/`**, build command `pnpm run build` and deploy command
+  `npx wrangler deploy` picks up the Svelte app instead of the legacy Next.js app.
+- `pnpm-workspace.yaml` lists the root and `web`, so `pnpm install --frozen-lockfile` works from
+  the repo root.
 
 ## Where the pieces come from
 

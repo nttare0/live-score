@@ -1,27 +1,44 @@
 import { error } from '@sveltejs/kit'
-import { getSportOverview, getDayEvents, todayISO } from '#lib/server/sportsdb'
+import { getSportOverview } from '#lib/server/sportsdb'
 import { splitLive, groupByDay } from '#lib/sections/group-events'
-import { SPORT_LIST } from '#lib/sports'
+import { SPORT_LIST, getSport } from '#lib/sports'
 
 export async function load({ params }) {
-
-  const overview = await getSportOverview(params.sport).catch(() => null)
-  if (!overview) {
+  // Unknown route segment -> genuine 404. Known sport + upstream failure must
+  // still render the page, otherwise a flaky feed would look like a missing page.
+  const sport = getSport(params.sport)
+  if (!sport) {
     error(404, 'This sport is not tracked yet.')
   }
 
-  const { live, rest } = splitLive(overview.fixtures)
-  const today = todayISO()
+  const overview = await getSportOverview(params.sport).catch(() => null)
 
-  const upcoming = rest.filter((e) => new Date(e.kickoff).getTime() > Date.now())
-  const results = rest.filter((e) => new Date(e.kickoff).getTime() <= Date.now())
-  const todayEvents = upcoming.filter((e) => e.date === today)
+  if (!overview) {
+    return {
+      sport,
+      featured: null,
+      live: [],
+      today: [],
+      upcoming: [],
+      results: [],
+      tables: [],
+      sports: SPORT_LIST.map((s) => ({ slug: s.slug, label: s.label })),
+      updatedAt: new Date().toISOString(),
+      unavailable: true,
+    }
+  }
+
+  const { live, rest } = splitLive(overview.fixtures)
+  const now = Date.now()
+
+  const upcoming = rest.filter((e) => new Date(e.kickoff).getTime() > now)
+  const results = rest.filter((e) => new Date(e.kickoff).getTime() <= now)
 
   return {
     sport: overview.sport,
     featured: overview.featured,
     live: [...overview.liveNow, ...live],
-    today: todayEvents,
+    today: upcoming.filter((e) => e.date === todayISO()),
     upcoming: groupByDay(upcoming).slice(0, 4),
     results: groupByDay(results).slice(-2),
     tables: overview.tables
@@ -33,5 +50,10 @@ export async function load({ params }) {
       .filter((t) => t.rows.length > 0),
     sports: SPORT_LIST.map((s) => ({ slug: s.slug, label: s.label })),
     updatedAt: overview.updatedAt,
+    unavailable: false,
   }
+}
+
+function todayISO() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC' }).format(new Date())
 }

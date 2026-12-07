@@ -72,3 +72,6 @@ export const SPORTS = {
 
 export const SPORT_LIST = Object.values(SPORTS)
 
+export function getSport(slug) {
+  return SPORTS[slug] ?? null
+}

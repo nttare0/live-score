@@ -11,9 +11,17 @@ async function resolveTeam(slug) {
 
 export async function load({ params }) {
 
+  const cleaned = decodeURIComponent(params.slug)
+  if (!/^\d+$/.test(cleaned)) {
+    error(
+      404,
+      'That team link is not valid. Open a team from a standings table to load its profile.',
+    )
+  }
+
   const team = await resolveTeam(params.slug).catch(() => null)
   if (!team) {
-    error(404, 'That team was not found. Open a team from a standings table to load its profile.')
+    error(404, 'That team was not found in the sports data source.')
   }
 
   const { next, recent } = await getTeamFixtures(team.id)
