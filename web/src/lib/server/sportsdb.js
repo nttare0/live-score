@@ -34,8 +34,19 @@ async function get(path, params = {}) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v)
   }
 
+  /**
+   * The free tier answers HTTP 200 with `{"events":null}` / `{"table":null}`
+   * when it is throttled, so an empty payload is treated as a miss and the
+   * cached real response is used instead.
+   */
+  const isEmpty = (payload) => {
+    if (!payload || typeof payload !== 'object') return true
+    const values = Object.values(payload)
+    return values.length === 0 || values.every((v) => v === null || v === undefined)
+  }
+
   try {
-    return await limit(async () => {
+    const payload = await limit(async () => {
       const res = await fetch(url, {
         headers: { accept: 'application/json' },
         signal: AbortSignal.timeout(9000),
@@ -43,6 +54,11 @@ async function get(path, params = {}) {
       if (!res.ok) throw new Error(`TheSportsDB ${res.status} for ${path}`)
       return res.json()
     })
+    if (isEmpty(payload)) {
+      const fallback = snapshotFor(path, params)
+      if (fallback) return fallback
+    }
+    return payload
   } catch (cause) {
     const fallback = snapshotFor(path, params)
     if (fallback) return fallback
