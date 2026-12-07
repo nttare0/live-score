@@ -10,8 +10,7 @@ root; this app is self-contained in `web/`.
 cd web
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # production build
-npm run deploy     # build + wrangler deploy (Cloudflare Workers)
+npm run build      # production build (adapter-cloudflare)
 ```
 
 Optional environment:
@@ -26,15 +25,24 @@ header labels it as demo data.
 
 ## Deploying
 
-The build targets **Cloudflare Workers** via `@sveltejs/adapter-cloudflare`.
+The build targets **Cloudflare Workers** via `@sveltejs/adapter-cloudflare`, and the Wrangler
+config lives at the **repository root** so a root-level `npx wrangler deploy` works:
 
-- `web/wrangler.jsonc` holds the worker name (`live-score`), the static asset binding and
-  `nodejs_compat`.
-- Root `package.json` forwards the provider's build command into `web/`, so a Cloudflare build
-  with **root directory `/`**, build command `pnpm run build` and deploy command
-  `npx wrangler deploy` picks up the Svelte app instead of the legacy Next.js app.
-- `pnpm-workspace.yaml` lists the root and `web`, so `pnpm install --frozen-lockfile` works from
-  the repo root.
+- `wrangler.jsonc` (root) — worker `live-score`, `nodejs_compat`, `main` pointing at
+  `web/.svelte-kit/cloudflare/worker/index.js`, `ASSETS` bound to
+  `web/.svelte-kit/cloudflare/client`.
+- Root `package.json` forwards `build` into `web/`, so provider defaults
+  (`pnpm install --frozen-lockfile`, `pnpm run build`, `npx wrangler deploy`) work unchanged.
+- `pnpm-workspace.yaml` covers root + `web`.
+- `web/postcss.config.mjs` stops Vite inheriting the legacy Next.js PostCSS config.
+
+There is deliberately **no** `web/wrangler.jsonc`: Wrangler searches upward for a config, so a
+second one in `web/` makes Cloudflare's tooling detect two frameworks and refuse to deploy.
+
+```bash
+npm run build    # from the repo root: builds web/
+npm run deploy   # from the repo root: build + wrangler deploy
+```
 
 ## Where the pieces come from
 

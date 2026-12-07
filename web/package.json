@@ -7,9 +7,7 @@
     "dev": "vite dev --host 0.0.0.0",
     "dev:demo": "SPORTSDB_MOCK=1 vite dev --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "preview:worker": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "preview": "vite preview --host 0.0.0.0"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.1",
