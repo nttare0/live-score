@@ -1,0 +1,33 @@
+{
+  "name": "livescore-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "dev:demo": "SPORTSDB_MOCK=1 vite dev --host 0.0.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@sveltejs/adapter-vercel": "^7.0.5",
+    "@sveltejs/kit": "^3.5.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "bits-ui": "^2.24.0",
+    "clsx": "^2.1.1",
+    "svelte": "^5.60.2",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@lucide/svelte": "^1.88.0"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*",
+    "#components/*": "./src/lib/components/*"
+  }
+}

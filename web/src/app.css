@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens.
+ * Light: crisp editorial newsroom. Dark: broadcast control room.
+ * Both share the same semantic names so every component is theme-agnostic.
+ */
+:root {
+  --background: oklch(0.988 0.001 250);
+  --foreground: oklch(0.17 0.006 260);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.968 0.002 250);
+  --surface-3: oklch(0.944 0.003 250);
+  --line: oklch(0.902 0.004 250);
+  --line-strong: oklch(0.84 0.006 250);
+  --muted: oklch(0.53 0.008 260);
+  --muted-2: oklch(0.64 0.007 260);
+  --ink: oklch(0.17 0.006 260);
+
+  --accent: oklch(0.49 0.13 262);
+  --accent-hover: oklch(0.44 0.14 262);
+  --accent-ink: oklch(1 0 0);
+  --accent-soft: oklch(0.95 0.02 262);
+
+  --live: oklch(0.55 0.224 27);
+  --live-soft: oklch(0.96 0.02 27);
+  --win: oklch(0.48 0.12 155);
+  --loss: oklch(0.55 0.19 27);
+  --draw: oklch(0.6 0.008 260);
+  --gold: oklch(0.66 0.13 82);
+
+  --radius: 0.625rem;
+  --grid-line: oklch(0.17 0.006 260 / 0.05);
+}
+
+.dark {
+  --background: oklch(0.13 0.004 260);
+  --foreground: oklch(0.975 0.001 250);
+  --surface: oklch(0.165 0.005 260);
+  --surface-2: oklch(0.196 0.006 260);
+  --surface-3: oklch(0.236 0.007 260);
+  --line: oklch(0.268 0.007 260);
+  --line-strong: oklch(0.34 0.008 260);
+  --muted: oklch(0.735 0.007 260);
+  --muted-2: oklch(0.64 0.007 260);
+  --ink: oklch(0.975 0.001 250);
+
+  --accent: oklch(0.72 0.135 250);
+  --accent-hover: oklch(0.78 0.13 250);
+  --accent-ink: oklch(0.14 0.02 260);
+  --accent-soft: oklch(0.26 0.045 255);
+
+  --live: oklch(0.64 0.21 26);
+  --live-soft: oklch(0.26 0.07 27);
+  --win: oklch(0.72 0.15 158);
+  --loss: oklch(0.66 0.18 27);
+  --draw: oklch(0.6 0.008 260);
+  --gold: oklch(0.79 0.13 84);
+
+  --grid-line: oklch(0.975 0.001 250 / 0.045);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-win: var(--win);
+  --color-loss: var(--loss);
+  --color-draw: var(--draw);
+  --color-gold: var(--gold);
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-card: var(--radius);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" on, "cv11" on;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Numerals line up in score tables. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" on;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Thin technical grid used behind hero / empty states. */
+  .blueprint {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 20%, transparent 78%);
+  }
+
+  .hairline-t {
+    box-shadow: inset 0 1px 0 0 color-mix(in oklch, var(--foreground) 6%, transparent);
+  }
+
+  @keyframes live-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.82); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes spin-slow {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .animate-live-pulse {
+    animation: live-pulse 1.8s ease-in-out infinite;
+  }
+
+  .animate-rise {
+    animation: rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--surface-2) 0%,
+      var(--surface-3) 45%,
+      var(--surface-2) 90%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-live-pulse,
+    .animate-rise,
+    .skeleton {
+      animation: none;
+    }
+  }
+}
