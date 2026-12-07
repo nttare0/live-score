@@ -1,0 +1,152 @@
+<script>
+  import { formatDay, formatTime, cn } from '#lib/utils'
+  import TeamBadge from '#components/brand/team-badge.svelte'
+  import LiveDot from '#components/brand/live-dot.svelte'
+  import Badge from '#components/ui/badge.svelte'
+  import Button from '#components/ui/button.svelte'
+  import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, Play } from '@lucide/svelte'
+
+  let { data } = $props()
+
+  const event = $derived(data.event)
+  const kickoff = $derived(new Date(event.kickoff))
+  const hasScore = $derived(event.home.score !== null && event.away.score !== null)
+  const homeLead = $derived(hasScore && event.home.score > event.away.score)
+  const awayLead = $derived(hasScore && event.away.score > event.home.score)
+  const draw = $derived(hasScore && event.home.score === event.away.score)
+
+  const statusLabel = $derived(
+    data.live
+      ? data.minutes > 0
+        ? `${Math.min(data.minutes, 120)}'`
+        : 'Kick-off'
+      : data.finished
+        ? 'Full time'
+        : 'Not started',
+  )
+</script>
+
+<svelte:head>
+  <title>{event.home.name} vs {event.away.name} — LiveScore</title>
+  <meta name="description" content={`${event.league} · ${event.home.name} v ${event.away.name}. Score, kick-off time and venue.`} />
+</svelte:head>
+
+<main class="shell py-6 sm:py-8">
+  <a
+    href="/"
+    class="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted transition-colors hover:text-foreground"
+  >
+    <ArrowLeft class="size-3.5" />
+    All scores
+  </a>
+
+  <section class="relative mt-4 overflow-hidden rounded-card border border-line bg-surface">
+    <div class="pointer-events-none absolute inset-0 blueprint opacity-60"></div>
+    <div class="relative p-5 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          {#if data.live}
+            <LiveDot label={statusLabel} />
+          {:else if data.finished}
+            <Badge class="font-mono text-[10px] uppercase tracking-[0.1em]">Full time</Badge>
+          {:else}
+            <Badge variant="accent" class="font-mono text-[10px] uppercase tracking-[0.1em]">Fixture</Badge>
+          {/if}
+          <span class="text-[12px] font-medium text-muted">{event.league}</span>
+        </div>
+        <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-2">
+          {event.season}{event.round ? ` · Round ${event.round}` : ''}
+        </span>
+      </div>
+
+      <div class="mt-7 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
+        <div class="flex flex-col items-center gap-3 text-center">
+          <TeamBadge src={event.home.badge} name={event.home.name} size="xl" class="ring-1 ring-line" />
+          <a href={`/team/${event.home.name}`} class="text-balance text-[15px] font-semibold leading-tight text-foreground sm:text-xl">
+            {event.home.name}
+          </a>
+          {#if homeLead && data.finished}
+            <span class="inline-flex items-center gap-1 rounded-sm bg-win/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-win">
+              <Trophy class="size-2.5" /> Winner
+            </span>
+          {/if}
+        </div>
+
+        <div class="flex flex-col items-center">
+          {#if hasScore}
+            <div class="flex items-baseline gap-3">
+              <span class={cn('tabular font-mono text-5xl font-semibold leading-none sm:text-7xl', homeLead ? 'text-foreground' : 'text-foreground/80')}>
+                {event.home.score}
+              </span>
+              <span class="text-2xl font-light text-muted-2 sm:text-4xl">:</span>
+              <span class={cn('tabular font-mono text-5xl font-semibold leading-none sm:text-7xl', awayLead ? 'text-foreground' : 'text-foreground/80')}>
+                {event.away.score}
+              </span>
+            </div>
+            {#if draw}
+              <span class="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-2">Level</span>
+            {/if}
+          {:else}
+            <span class="tabular font-mono text-3xl font-semibold text-foreground sm:text-4xl">{formatTime(kickoff)}</span>
+            <span class="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-2">Kick-off UTC</span>
+          {/if}
+          {#if data.live && data.minutes >= 0}
+            <span class="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-live">{data.minutes}' elapsed</span>
+          {/if}
+        </div>
+
+        <div class="flex flex-col items-center gap-3 text-center">
+          <TeamBadge src={event.away.badge} name={event.away.name} size="xl" class="ring-1 ring-line" />
+          <a href={`/team/${event.away.name}`} class="text-balance text-[15px] font-semibold leading-tight text-foreground sm:text-xl">
+            {event.away.name}
+          </a>
+          {#if awayLead && data.finished}
+            <span class="inline-flex items-center gap-1 rounded-sm bg-win/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-win">
+              <Trophy class="size-2.5" /> Winner
+            </span>
+          {/if}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
+    <section class="overflow-hidden rounded-card border border-line bg-surface">
+      <h2 class="border-b border-line px-4 py-3 text-[13px] font-semibold text-foreground">Match detail</h2>
+      <dl class="divide-y divide-line">
+        {#each [
+          { term: 'Competition', value: event.league, icon: Trophy },
+          { term: 'Season', value: event.season || '—', icon: Flag },
+          { term: 'Round', value: event.round ? `Round ${event.round}` : '—', icon: Flag },
+          { term: 'Kick-off', value: `${formatDay(kickoff)} · ${formatTime(kickoff)} UTC`, icon: CalendarClock },
+          { term: 'Venue', value: event.venue || 'Venue to be confirmed', icon: MapPin },
+          { term: 'Status', value: event.postponed ? 'Postponed' : data.finished ? 'Full time' : data.live ? 'In play' : 'Scheduled', icon: Clock3 },
+        ] as row (row.term)}
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="flex items-center gap-2 text-[12px] text-muted">
+              <row.icon class="size-3.5 text-muted-2" />
+              {row.term}
+            </dt>
+            <dd class="text-right text-[13px] font-medium text-foreground">{row.value}</dd>
+          </div>
+        {/each}
+      </dl>
+    </section>
+
+    <aside class="space-y-4">
+      <div class="rounded-card border border-line bg-surface p-4">
+        <h2 class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-2">About this data</h2>
+        <p class="mt-2 text-[12px] leading-relaxed text-muted">
+          Scores, kick-off times and venues come from TheSportsDB. The free tier updates every few
+          minutes rather than in real time, so treat the clock as a guide.
+        </p>
+      </div>
+      {#if event.video}
+        <Button href={event.video} target="_blank" rel="noreferrer" variant="outline" class="w-full justify-between">
+          Watch highlights
+          <Play class="size-3.5" />
+        </Button>
+      {/if}
+    </aside>
+  </div>
+</main>
