@@ -25,24 +25,17 @@ header labels it as demo data.
 
 ## Deploying
 
-The build targets **Cloudflare Workers** via `@sveltejs/adapter-cloudflare`, and the Wrangler
-config lives at the **repository root** so a root-level `npx wrangler deploy` works:
+The build targets **Vercel** via `@sveltejs/adapter-vercel`. No extra config file is needed;
+Vercel's SvelteKit preset detects the adapter.
 
-- `wrangler.jsonc` (root) — worker `live-score`, `nodejs_compat`, `main` pointing at
-  `web/.svelte-kit/cloudflare/worker/index.js`, `ASSETS` bound to
-  `web/.svelte-kit/cloudflare/client`.
-- Root `package.json` forwards `build` into `web/`, so provider defaults
-  (`pnpm install --frozen-lockfile`, `pnpm run build`, `npx wrangler deploy`) work unchanged.
-- `pnpm-workspace.yaml` covers root + `web`.
-- `web/postcss.config.mjs` stops Vite inheriting the legacy Next.js PostCSS config.
+- Project root directory: **`web`** (the legacy Next.js app sits at the repo root).
+- Framework preset: **Svelte** · build command `npm run build` · install `npm install`.
+- Optional environment variables: `SPORTSDB_KEY` (defaults to the free key `123`).
+  Do **not** set `SPORTSDB_MOCK` in production.
 
-There is deliberately **no** `web/wrangler.jsonc`: Wrangler searches upward for a config, so a
-second one in `web/` makes Cloudflare's tooling detect two frameworks and refuse to deploy.
-
-```bash
-npm run build    # from the repo root: builds web/
-npm run deploy   # from the repo root: build + wrangler deploy
-```
+Cloudflare Workers is no longer the target, so `wrangler.jsonc` was removed. To go back,
+reinstall `@sveltejs/adapter-cloudflare`, point `vite.config.js` at it and restore a root
+`wrangler.jsonc` with `main` → `web/.svelte-kit/cloudflare/worker/index.js`.
 
 ## Where the pieces come from
 
