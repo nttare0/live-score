@@ -6,6 +6,7 @@
   import StandingsTable from '#components/match/standings-table.svelte'
   import { SPORT_LIST } from '#lib/sports'
   import { cn } from '#lib/utils'
+  import { TriangleAlert } from '@lucide/svelte'
 
   let { data } = $props()
 
@@ -70,6 +71,16 @@
 </div>
 
 <main class="shell space-y-10 py-7 sm:py-9">
+  {#if data.unavailable}
+    <div class="flex items-start gap-2.5 rounded-card border border-line bg-surface p-4">
+      <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" />
+      <p class="text-[13px] leading-relaxed text-muted">
+        The live feed for {data.sport.label} could not be reached just now. Fixtures, scores and
+        tables will fill in as soon as the feed responds — try refreshing in a moment.
+      </p>
+    </div>
+  {/if}
+
   {#if data.featured}
     <FeaturedMatch event={data.featured} label={data.live.length ? 'In play' : 'Next up'} />
   {/if}

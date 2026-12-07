@@ -4,7 +4,7 @@
   import LiveDot from '#components/brand/live-dot.svelte'
   import Badge from '#components/ui/badge.svelte'
   import Button from '#components/ui/button.svelte'
-  import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, Play } from '@lucide/svelte'
+  import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, Play, TriangleAlert } from '@lucide/svelte'
 
   let { data } = $props()
 
@@ -27,10 +27,30 @@
 </script>
 
 <svelte:head>
-  <title>{event.home.name} vs {event.away.name} — LiveScore</title>
-  <meta name="description" content={`${event.league} · ${event.home.name} v ${event.away.name}. Score, kick-off time and venue.`} />
+  <title>{data.unavailable ? 'Match centre' : `${event.home.name} vs ${event.away.name}`} — LiveScore</title>
+  {#if !data.unavailable}
+    <meta name="description" content={`${event.league} · ${event.home.name} v ${event.away.name}. Score, kick-off time and venue.`} />
+  {/if}
 </svelte:head>
 
+{#if data.unavailable}
+  <main class="shell py-10">
+    <a href="/" class="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted transition-colors hover:text-foreground">
+      <ArrowLeft class="size-3.5" />
+      All scores
+    </a>
+    <div class="mt-4 flex items-start gap-2.5 rounded-card border border-line bg-surface p-5">
+      <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" />
+      <div>
+        <h1 class="text-[15px] font-semibold text-foreground">Match detail is unavailable</h1>
+        <p class="mt-1 text-[13px] leading-relaxed text-muted">
+          The sports feed did not answer for this fixture. Refresh in a moment, or head back to the
+          board to see the scores that are already cached.
+        </p>
+      </div>
+    </div>
+  </main>
+{:else}
 <main class="shell py-6 sm:py-8">
   <a
     href="/"
@@ -150,3 +170,4 @@
     </aside>
   </div>
 </main>
+{/if}

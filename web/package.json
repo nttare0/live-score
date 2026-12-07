@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --host 0.0.0.0",
+    "dev:demo": "SPORTSDB_MOCK=1 vite dev --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "dev:demo": "SPORTSDB_MOCK=1 vite dev --host 0.0.0.0"
+    "preview:worker": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "@sveltejs/adapter-vercel": "^7.0.5",
+    "@sveltejs/adapter-cloudflare": "^9.1.0",
     "@sveltejs/kit": "^3.5.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
