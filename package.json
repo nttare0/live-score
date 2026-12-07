@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "npm --prefix web run build",
-    "deploy": "npm --prefix web run deploy",
+    "deploy": "npm run build && npx --yes wrangler deploy",
     "dev": "npm --prefix web run dev",
-    "preview": "npm --prefix web run preview:worker"
+    "preview": "npm run build && npx --yes wrangler dev"
   }
 }

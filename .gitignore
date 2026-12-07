@@ -33,3 +33,4 @@ next-env.d.ts
 /web/.env
 /web/.env.*
 !/web/.env.example
+/.wrangler

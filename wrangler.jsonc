@@ -1,0 +1,14 @@
+{
+  "name": "live-score",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "main": "web/.svelte-kit/cloudflare/worker/index.js",
+  "assets": {
+    "directory": "web/.svelte-kit/cloudflare/client",
+    "binding": "ASSETS"
+  },
+  "rules": [{ "type": "ESModule", "globs": ["**/*.js", "**/*.mjs"] }]
+}
