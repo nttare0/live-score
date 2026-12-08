@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import { SPORT_LIST } from '#lib/sports'
   import { cn } from '#lib/utils'
-  import { Search, ChevronDown } from '@lucide/svelte'
+  import { Search, Table2 } from '@lucide/svelte'
   import Logo from '#components/brand/logo.svelte'
   import SportIcon from '#components/brand/sport-icon.svelte'
   import ThemeToggle from './theme-toggle.svelte'
@@ -35,6 +35,15 @@
       </a>
 
       <div class="ml-auto flex items-center gap-1.5">
+        <a
+          href="/tables"
+          class="flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+          aria-current={isActive('/tables') ? 'page' : undefined}
+        >
+          <Table2 class="size-4" aria-hidden="true" />
+          <span class="hidden sm:inline">Tables</span>
+        </a>
+
         <button
           type="button"
           onclick={() => onSearch?.()}
@@ -120,7 +129,7 @@
     min-block-size: 2.75rem;
     white-space: nowrap;
     border-block-end: 2px solid transparent;
-    color: var(--color-text-secondary);
+    color: var(--color-muted);
     scroll-snap-align: start;
     transition:
       color var(--duration-fast) var(--ease-standard),
@@ -129,7 +138,7 @@
 
   .sport-tab:hover {
     color: var(--color-text-primary);
-    border-block-end-color: var(--color-border-strong);
+    border-block-end-color: var(--color-line-strong);
   }
 
   .sport-tab-active {

@@ -27,7 +27,7 @@
     outline: 'border border-line-strong bg-surface text-foreground hover:bg-surface-2',
     secondary: 'bg-surface-2 text-foreground hover:bg-surface-3 border border-line',
     ghost: 'text-muted hover:bg-surface-2 hover:text-foreground',
-    destructive: 'bg-live text-[var(--color-on-live)] hover:opacity-90',
+    destructive: 'bg-live text-[var(--color-ink-on-live)] hover:opacity-90',
     link: 'text-accent underline-offset-4 hover:underline',
   }
 

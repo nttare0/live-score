@@ -15,9 +15,9 @@
     default: 'border-transparent bg-surface-2 text-muted',
     outline: 'border-line bg-transparent text-muted',
     accent: 'border-transparent bg-accent-soft text-accent',
-    live: 'border-transparent bg-live text-[var(--color-on-live)]',
-    win: 'border-transparent bg-win text-[var(--color-on-success)]',
-    loss: 'border-transparent bg-loss text-[var(--color-on-error)]',
+    live: 'border-transparent bg-live text-[var(--color-ink-on-live)]',
+    win: 'border-transparent bg-win text-[var(--color-ink-on-success)]',
+    loss: 'border-transparent bg-loss text-[var(--color-ink-on-error)]',
     draw: 'border-transparent bg-surface-3 text-muted',
     solid: 'border-transparent bg-foreground text-background',
   }

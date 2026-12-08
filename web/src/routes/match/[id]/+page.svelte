@@ -3,8 +3,8 @@
   import TeamBadge from '#components/brand/team-badge.svelte'
   import LiveDot from '#components/brand/live-dot.svelte'
   import Badge from '#components/ui/badge.svelte'
-  import Button from '#components/ui/button.svelte'
-  import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, Play, TriangleAlert } from '@lucide/svelte'
+  import HighlightPlayer from '#components/match/highlight-player.svelte'
+  import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, TriangleAlert } from '@lucide/svelte'
 
   let { data } = $props()
 
@@ -19,11 +19,43 @@
     data.live
       ? data.minutes > 0
         ? `${Math.min(data.minutes, 120)}'`
-        : 'Kick-off'
+        : 'Just kicked off'
       : data.finished
         ? 'Full time'
         : 'Not started',
   )
+
+  // A scheduled fixture has no score, so the score block shows the kick-off time.
+  const notStarted = $derived(!data.live && !data.finished)
+
+  // Only list facts the feed actually supplied; a row of em-dashes is noise.
+  const details = $derived(
+    [
+      { term: 'Competition', value: event.league, icon: Trophy },
+      { term: 'Season', value: event.season, icon: Flag },
+      { term: 'Round', value: event.round ? `Round ${event.round}` : '', icon: Flag },
+      { term: 'Kick-off', value: `${formatDay(kickoff)} · ${formatTime(kickoff)} UTC`, icon: CalendarClock },
+      { term: 'Venue', value: event.venue, icon: MapPin },
+      { term: 'City', value: event.city, icon: MapPin },
+      {
+        term: 'Status',
+        value: event.postponed
+          ? 'Postponed'
+          : data.finished
+            ? 'Full time'
+            : data.live
+              ? 'In play'
+              : 'Scheduled',
+        icon: Clock3,
+      },
+    ].filter((row) => row.value),
+  )
+
+  // ESPN team ids only resolve with the sport path, so the link carries both.
+  const teamHref = (side) =>
+    side.path && side.id
+      ? `/team/${side.path.replaceAll('/', '~')}-${side.id}`
+      : `/team/${side.id || side.name}`
 </script>
 
 <svelte:head>
@@ -87,7 +119,7 @@
             size="lg"
             class="ring-1 ring-line sm:size-16 sm:text-lg"
           />
-          <a href={`/team/${event.home.id || event.home.name}`} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
+          <a href={teamHref(event.home)} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
             {event.home.name}
           </a>
           {#if homeLead && data.finished}
@@ -127,7 +159,7 @@
             size="lg"
             class="ring-1 ring-line sm:size-16 sm:text-lg"
           />
-          <a href={`/team/${event.away.id || event.away.name}`} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
+          <a href={teamHref(event.away)} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
             {event.away.name}
           </a>
           {#if awayLead && data.finished}
@@ -141,17 +173,11 @@
   </section>
 
   <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
+    <div class="min-w-0 space-y-6">
     <section class="overflow-hidden rounded-card border border-line bg-surface">
       <h2 class="border-b border-line px-4 py-3 text-[0.8125rem] font-semibold text-foreground">Match detail</h2>
       <dl class="divide-y divide-line">
-        {#each [
-          { term: 'Competition', value: event.league, icon: Trophy },
-          { term: 'Season', value: event.season || '—', icon: Flag },
-          { term: 'Round', value: event.round ? `Round ${event.round}` : '—', icon: Flag },
-          { term: 'Kick-off', value: `${formatDay(kickoff)} · ${formatTime(kickoff)} UTC`, icon: CalendarClock },
-          { term: 'Venue', value: event.venue || 'Venue to be confirmed', icon: MapPin },
-          { term: 'Status', value: event.postponed ? 'Postponed' : data.finished ? 'Full time' : data.live ? 'In play' : 'Scheduled', icon: Clock3 },
-        ] as row (row.term)}
+        {#each details as row (row.term)}
           <div class="flex items-start justify-between gap-4 px-4 py-3">
             <dt class="flex shrink-0 items-center gap-2 text-[0.75rem] text-muted">
               <row.icon class="size-3.5 text-muted-2" aria-hidden="true" />
@@ -163,19 +189,48 @@
       </dl>
     </section>
 
+    {#if event.stats?.length}
+      <section aria-labelledby="stats-heading" class="overflow-hidden rounded-card border border-line bg-surface">
+        <div class="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
+          <h2 id="stats-heading" class="text-[0.8125rem] font-semibold text-foreground">Match stats</h2>
+          <p class="text-[0.625rem] uppercase tracking-[0.1em] text-muted-2">
+            {event.home.short} · {event.away.short}
+          </p>
+        </div>
+        <dl class="divide-y divide-line">
+          {#each event.stats as stat (stat.label)}
+            <div class="px-4 py-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <dt class="sr-only">{stat.label}</dt>
+                <dd class="tabular text-[0.75rem] font-semibold text-foreground">{stat.home}</dd>
+                <p class="flex-1 text-center text-[0.6875rem] uppercase tracking-[0.08em] text-muted-2">
+                  {stat.label}
+                </p>
+                <dd class="tabular text-[0.75rem] font-semibold text-foreground">{stat.away}</dd>
+              </div>
+            </div>
+          {/each}
+        </dl>
+      </section>
+    {/if}
+    </div>
+
     <aside class="space-y-4">
       <div class="rounded-card border border-line bg-surface p-4">
         <h2 class="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">About this data</h2>
         <p class="mt-2 text-[0.75rem] leading-relaxed text-muted">
-          Scores, kick-off times and venues come from TheSportsDB. The free tier updates every few
-          minutes rather than in real time, so treat the clock as a guide.
+          Scores, kick-off times, venues and match stats come from our sports data providers.
+          The free tiers update every few minutes rather than in real time, so treat the clock as
+          a guide.
         </p>
       </div>
       {#if event.video}
-        <Button href={event.video} target="_blank" rel="noreferrer" variant="outline" class="w-full justify-between">
-          Watch highlights
-          <Play class="size-3.5" />
-        </Button>
+        <div>
+          <h2 class="mb-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">
+            Highlights
+          </h2>
+          <HighlightPlayer url={event.video} title="{event.home.name} vs {event.away.name} highlights" />
+        </div>
       {/if}
     </aside>
   </div>
