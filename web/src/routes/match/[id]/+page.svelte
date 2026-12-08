@@ -27,6 +27,35 @@
 
   // A scheduled fixture has no score, so the score block shows the kick-off time.
   const notStarted = $derived(!data.live && !data.finished)
+
+  // Only list facts the feed actually supplied; a row of em-dashes is noise.
+  const details = $derived(
+    [
+      { term: 'Competition', value: event.league, icon: Trophy },
+      { term: 'Season', value: event.season, icon: Flag },
+      { term: 'Round', value: event.round ? `Round ${event.round}` : '', icon: Flag },
+      { term: 'Kick-off', value: `${formatDay(kickoff)} · ${formatTime(kickoff)} UTC`, icon: CalendarClock },
+      { term: 'Venue', value: event.venue, icon: MapPin },
+      { term: 'City', value: event.city, icon: MapPin },
+      {
+        term: 'Status',
+        value: event.postponed
+          ? 'Postponed'
+          : data.finished
+            ? 'Full time'
+            : data.live
+              ? 'In play'
+              : 'Scheduled',
+        icon: Clock3,
+      },
+    ].filter((row) => row.value),
+  )
+
+  // ESPN team ids only resolve with the sport path, so the link carries both.
+  const teamHref = (side) =>
+    side.path && side.id
+      ? `/team/${side.path.replaceAll('/', '~')}-${side.id}`
+      : `/team/${side.id || side.name}`
 </script>
 
 <svelte:head>
@@ -90,7 +119,7 @@
             size="lg"
             class="ring-1 ring-line sm:size-16 sm:text-lg"
           />
-          <a href={`/team/${event.home.id || event.home.name}`} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
+          <a href={teamHref(event.home)} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
             {event.home.name}
           </a>
           {#if homeLead && data.finished}
@@ -130,7 +159,7 @@
             size="lg"
             class="ring-1 ring-line sm:size-16 sm:text-lg"
           />
-          <a href={`/team/${event.away.id || event.away.name}`} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
+          <a href={teamHref(event.away)} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
             {event.away.name}
           </a>
           {#if awayLead && data.finished}
@@ -147,14 +176,7 @@
     <section class="overflow-hidden rounded-card border border-line bg-surface">
       <h2 class="border-b border-line px-4 py-3 text-[0.8125rem] font-semibold text-foreground">Match detail</h2>
       <dl class="divide-y divide-line">
-        {#each [
-          { term: 'Competition', value: event.league, icon: Trophy },
-          { term: 'Season', value: event.season || '—', icon: Flag },
-          { term: 'Round', value: event.round ? `Round ${event.round}` : '—', icon: Flag },
-          { term: 'Kick-off', value: `${formatDay(kickoff)} · ${formatTime(kickoff)} UTC`, icon: CalendarClock },
-          { term: 'Venue', value: event.venue || 'Venue to be confirmed', icon: MapPin },
-          { term: 'Status', value: event.postponed ? 'Postponed' : data.finished ? 'Full time' : data.live ? 'In play' : 'Scheduled', icon: Clock3 },
-        ] as row (row.term)}
+        {#each details as row (row.term)}
           <div class="flex items-start justify-between gap-4 px-4 py-3">
             <dt class="flex shrink-0 items-center gap-2 text-[0.75rem] text-muted">
               <row.icon class="size-3.5 text-muted-2" aria-hidden="true" />

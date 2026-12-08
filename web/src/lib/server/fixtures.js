@@ -141,7 +141,11 @@ function espnEvent(raw, meta) {
     date: (raw.date || '').slice(0, 10),
     time: (raw.date || '').slice(11, 19),
     status: state === 'LIVE' ? 'live' : state === 'FT' ? 'finished' : 'scheduled',
-    venue: competition?.venue?.fullName || '',
+    // ESPN sends placeholder text for venues it has not filled in; showing
+    // "Venue to be confirmed" as a venue is worse than showing nothing.
+    venue: /to be (confirmed|determined)/i.test(competition?.venue?.fullName || '')
+      ? ''
+      : competition?.venue?.fullName || '',
     city: competition?.venue?.address?.city || '',
     country: '',
     video,
