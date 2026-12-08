@@ -107,8 +107,12 @@ export async function loadTable(league, season) {
     sport: league.sport,
     espnPath: league.espn,
     season: result.value.season || season || '',
-    rows,
-    groups: result.value.groups || [],
+    // Team links need the sport path to resolve an ESPN team id.
+    rows: rows.map((r) => ({ ...r, espnPath: league.espn })),
+    groups: (result.value.groups || []).map((g) => ({
+      ...g,
+      rows: g.rows.map((r) => ({ ...r, espnPath: league.espn })),
+    })),
     // Football and hockey rank on points; basketball and baseball on the record.
     rankedOnPoints: league.sport === 'football' || league.sport === 'hockey',
     provider: result.value.provider || result.provider,

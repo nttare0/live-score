@@ -19,11 +19,14 @@
     data.live
       ? data.minutes > 0
         ? `${Math.min(data.minutes, 120)}'`
-        : 'Kick-off'
+        : 'Just kicked off'
       : data.finished
         ? 'Full time'
         : 'Not started',
   )
+
+  // A scheduled fixture has no score, so the score block shows the kick-off time.
+  const notStarted = $derived(!data.live && !data.finished)
 </script>
 
 <svelte:head>

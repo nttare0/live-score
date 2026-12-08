@@ -123,6 +123,7 @@ function espnEvent(raw, meta) {
     round: null,
     home: {
       id: String(home.team.id || ''),
+      path: meta.path,
       name: home.team.displayName,
       short: home.team.abbreviation || home.team.displayName,
       badge: home.team.logo || null,
@@ -130,6 +131,7 @@ function espnEvent(raw, meta) {
     },
     away: {
       id: String(away.team.id || ''),
+      path: meta.path,
       name: away.team.displayName,
       short: away.team.abbreviation || away.team.displayName,
       badge: away.team.logo || null,
@@ -298,4 +300,42 @@ export async function espnStandings(sportPath, meta) {
     groups: groups2.length > 1 ? groups2 : [],
     provider: 'espn',
   }
+}
+
+/**
+ * ESPN team profile, normalised to the shape the team page renders. The
+ * secondary provider returns a similar object; this keeps the page from caring
+ * which one answered.
+ */
+export async function espnTeam(path, teamId) {
+  const url = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}`
+  const data = await json(url)
+  const team = data?.team
+  if (!team) return null
+  const meta = Object.values(ESPN_LEAGUES).find((m) => m.path === path)
+
+  return {
+    id: String(team.id || teamId),
+    provider: 'espn',
+    name: team.displayName || team.name || '',
+    short: team.abbreviation || team.shortDisplayName || '',
+    league: meta?.name || data?.team?.league?.name || '',
+    badge: team.logos?.[0]?.href || null,
+    stadium: team.venue?.fullName || '',
+    city: team.venue?.address?.city || '',
+    capacity: team.venue?.capacity ? String(team.venue.capacity) : '',
+    formed: team.founded ? String(team.founded) : '',
+    colors: [team.color ? `#${team.color}` : '', team.alternateColor ? `#${team.alternateColor}` : '']
+      .filter(Boolean),
+    description: '',
+    record: team.standingSummary || '',
+  }
+}
+
+/** ESPN team fixtures and results, newest season first handled by the page. */
+export async function espnTeamSchedule(path, teamId) {
+  const url = `https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${teamId}/schedule`
+  const data = await json(url)
+  const meta = Object.values(ESPN_LEAGUES).find((m) => m.path === path) || { path, name: '' }
+  return (data?.events || []).map((e) => espnEvent(e, meta)).filter(Boolean)
 }

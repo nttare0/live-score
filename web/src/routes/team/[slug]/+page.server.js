@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit'
 import { getTeam, getTeamFixtures } from '#lib/server/sportsdb'
+import { espnTeam, espnTeamSchedule } from '#lib/server/fixtures'
 import { groupByDay, splitLive } from '#lib/sections/group-events'
 
 /** Well-known clubs, so a name in the URL still lands on a real profile. */
@@ -14,9 +15,50 @@ async function resolveTeam(slug) {
   return null
 }
 
-export async function load({ params }) {
+/**
+ * ESPN team ids are ambiguous on their own — id 83 is a different club in every
+ * league — so the sport path travels in the slug as `soccer~esp.1-83`, the same
+ * way match ids carry it.
+ */
+function readEspnTeam(slug) {
+  const cut = slug.lastIndexOf('-')
+  if (cut <= 0) return null
+  const head = slug.slice(0, cut)
+  const id = slug.slice(cut + 1)
+  if (!head.includes('~') || !/^\d+$/.test(id)) return null
+  return { path: head.replaceAll('~', '/'), teamId: id }
+}
 
-  const raw = decodeURIComponent(params.slug).trim()
+function orderFixtures(events) {
+  const { live, rest } = splitLive(events)
+  const upcoming = rest.filter((e) => new Date(e.kickoff).getTime() > Date.now())
+  const results = rest
+    .filter((e) => new Date(e.kickoff).getTime() <= Date.now())
+    .sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff))
+  return { live, upcoming, results }
+}
+
+export async function load({ params }) {
+  const raw = params.slug
+
+  const espn = readEspnTeam(raw)
+  if (espn) {
+    const [team, events] = await Promise.all([
+      espnTeam(espn.path, espn.teamId).catch(() => null),
+      espnTeamSchedule(espn.path, espn.teamId).catch(() => []),
+    ])
+    if (!team) error(404, 'That team was not found in the sports data source.')
+
+    const { live, upcoming, results } = orderFixtures(events)
+    return {
+      team,
+      live,
+      upcoming: groupByDay(upcoming),
+      results: groupByDay(results),
+      updatedAt: new Date().toISOString(),
+    }
+  }
+
   const teamId = /^\d+$/.test(raw)
     ? raw
     : KNOWN_TEAMS[raw.toLowerCase().replace(/\s+/g, '-')] ?? KNOWN_TEAMS[raw.toLowerCase()]

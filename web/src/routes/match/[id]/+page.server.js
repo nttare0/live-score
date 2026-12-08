@@ -29,9 +29,11 @@ const empty = (extra = {}) => ({
 
 function decorate(event) {
   const kickoff = new Date(event.kickoff)
+  // Keep the sign: a fixture that has not started yet must not read as 0'
+  // elapsed, which would label it "in play".
   const minutes = Number.isNaN(kickoff.getTime())
     ? null
-    : Math.max(0, Math.floor((Date.now() - kickoff.getTime()) / 60000))
+    : Math.floor((Date.now() - kickoff.getTime()) / 60000)
   const finished = ['FT', 'AET', 'PEN', 'FINISHED'].includes(String(event.status).toUpperCase())
   const live = !finished && minutes !== null && minutes >= 0 && minutes < 200
 

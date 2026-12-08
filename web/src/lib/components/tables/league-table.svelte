@@ -84,7 +84,16 @@
             <td class="sticky left-7 z-10 bg-surface py-2 pr-2">
               <span class="flex items-center gap-2">
                 <TeamBadge src={row.badge} name={row.team} size="xs" />
-                <span class="whitespace-nowrap text-[0.8125rem] font-medium text-foreground">{row.team}</span>
+                {#if row.espnPath && row.teamId}
+                  <a
+                    href={`/team/${row.espnPath.replaceAll('/', '~')}-${row.teamId}`}
+                    class="whitespace-nowrap text-[0.8125rem] font-medium text-foreground underline-offset-2 hover:underline"
+                  >
+                    {row.team}
+                  </a>
+                {:else}
+                  <span class="whitespace-nowrap text-[0.8125rem] font-medium text-foreground">{row.team}</span>
+                {/if}
               </span>
             </td>
             <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.played}</td>

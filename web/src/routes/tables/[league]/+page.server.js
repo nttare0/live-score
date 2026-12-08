@@ -13,6 +13,10 @@ export async function load({ params }) {
   ])
 
   const rows = table?.rows ?? []
+  // Grouped sports repeat their rows inside `groups`; fill those too so the
+  // team links work in the per-conference tables.
+  const withPath = (r) => ({ ...r, espnPath: league.espn })
+  const groups = (table?.groups ?? []).map((g) => ({ ...g, rows: g.rows.map(withPath) }))
 
   return {
     league: { name: league.name, country: league.country, sport: league.sport },
@@ -20,7 +24,7 @@ export async function load({ params }) {
     season: table?.season ?? '',
     provider: table?.provider ?? null,
     extraProvider: table?.extraProvider ?? null,
-    groups: table?.groups ?? [],
+    groups,
     rankedOnPoints: table?.rankedOnPoints ?? true,
     rows,
     // Convenience slices the page renders as a leaders strip.
