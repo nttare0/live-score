@@ -21,6 +21,7 @@ export async function load({ params }) {
     provider: table?.provider ?? null,
     extraProvider: table?.extraProvider ?? null,
     groups: table?.groups ?? [],
+    rankedOnPoints: table?.rankedOnPoints ?? true,
     rows,
     // Convenience slices the page renders as a leaders strip.
     bestAttack: [...rows].sort((a, b) => (b.goalsFor ?? 0) - (a.goalsFor ?? 0)).slice(0, 3),

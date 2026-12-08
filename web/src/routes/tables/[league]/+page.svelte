@@ -10,18 +10,19 @@
   const leagueName = $derived(data.league.name)
 
   // Football and hockey rank on points. Basketball and baseball rank on the
-  // record, so the table swaps those columns instead of printing a fake 0.
-  const rankedOnPoints = $derived(data.rows.some((r) => r.points !== null && r.points !== undefined))
+  // record, so the table swaps those columns. "Games behind" also arrives in
+  // ESPN's points field for those sports, so this follows the sport, not the field.
+  const rankedOnPoints = $derived(data.rankedOnPoints)
 
   // Leaders panels only make sense where "scored" means goals.
   const showGoalLeaders = $derived(data.league.sport === 'football' || data.league.sport === 'hockey')
 </script>
 
 <svelte:head>
-  <title>{data.league.name} table {data.season} — LiveScore</title>
+  <title>{data.league.name} table{data.season ? ` ${data.season}` : ''} — LiveScore</title>
   <meta
     name="description"
-    content="{data.league.name} standings for {data.season}: position, played, won, drawn, lost, goals, goal difference, points, recent form and the last five seasons."
+    content="{data.league.name} standings: position, played, won, drawn, lost, scoring, points, recent form and the last five seasons."
   />
 </svelte:head>
 
@@ -158,7 +159,7 @@
                     <TeamBadge src={row.badge} name={row.team} size="xs" />
                     <span class="min-w-0 flex-1 truncate text-[0.75rem] text-foreground">{row.team}</span>
                     <span class="tabular shrink-0 text-[0.75rem] font-semibold text-foreground">
-                      {row.points !== null && row.points !== undefined ? row.points : `${row.won}–${row.lost}`}
+                      {season.rankedOnPoints ? row.points : `${row.won}–${row.lost}`}
                     </span>
                   </li>
                 {/each}

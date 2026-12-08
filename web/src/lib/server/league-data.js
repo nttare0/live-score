@@ -109,6 +109,8 @@ export async function loadTable(league, season) {
     season: result.value.season || season || '',
     rows,
     groups: result.value.groups || [],
+    // Football and hockey rank on points; basketball and baseball on the record.
+    rankedOnPoints: league.sport === 'football' || league.sport === 'hockey',
     provider: result.value.provider || result.provider,
     extraProvider: rows.some((r) => r.form) ? 'thesportsdb' : null,
     errors: result.errors,
@@ -127,12 +129,19 @@ export async function loadHistory(league, count = 5) {
     .slice(0, count)
     .reverse()
 
+  const rankedOnPoints = league.sport === 'football' || league.sport === 'hockey'
   const seasons = await Promise.all(
     years.map(async (year) => {
       try {
         const data = await espnHistoryStandings(league.espn, year)
         return data.rows.length
-          ? { year, season: data.season || String(year), rows: data.rows, provider: 'espn' }
+          ? {
+              year,
+              season: data.season || String(year),
+              rows: data.rows,
+              rankedOnPoints,
+              provider: 'espn',
+            }
           : null
       } catch {
         return null

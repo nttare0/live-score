@@ -47,8 +47,7 @@
   >
     <table class="w-full min-w-[44rem] border-collapse text-left">
       <caption class="sr-only">
-        {leagueName}
-        standings, {season}. Columns: position, team, played, won, drawn, lost,
+        {leagueName} standings{#if season}, {season}{/if}. Columns: position, team, played, won, drawn, lost,
         {rankedOnPoints ? 'goals for, goals against, goal difference, points' : 'points for, points against, difference and win percentage'} and recent form.
       </caption>
       <thead>
