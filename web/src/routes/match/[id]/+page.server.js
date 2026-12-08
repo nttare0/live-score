@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit'
 import { getEvent, findEventInFeeds } from '#lib/server/sportsdb'
-import { espnEventById, espnDayBoard } from '#lib/server/fixtures'
+import { espnEventById, espnEventOnDay, espnDayBoard } from '#lib/server/fixtures'
 
 /**
  * ESPN ids carry the sport path inside them, e.g. `espn-soccer/eng.1-401915285`,
@@ -61,7 +61,8 @@ export async function load({ params, url }) {
     // boards and look for the event across the leagues we carry.
     let event = null
     if (path) {
-      event = await espnEventById(path, eventId, day).catch(() => null)
+      event = (await espnEventById(path, eventId).catch(() => null))
+        || (await espnEventOnDay(path, eventId, day).catch(() => null))
     }
     if (!event) {
       const boards = await Promise.all(

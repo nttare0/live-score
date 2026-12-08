@@ -151,10 +151,62 @@ function espnEvent(raw, meta) {
 }
 
 /**
- * One fixture, for the match page. The scoreboard endpoint answers for a whole
- * day, so this asks for the event's own date and picks it out.
+ * One fixture, for the match page. The summary endpoint answers for a single
+ * event by id, whatever date it is played on, so this is tried first; the
+ * scoreboard is the fallback because it can miss older fixtures.
  */
-export async function espnEventById(path, espnId, day) {
+export async function espnEventById(path, espnId) {
+  const summary = await json(
+    `https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${espnId}`,
+  ).catch(() => null)
+  const competition = summary?.header?.competitions?.[0]
+  const meta = Object.values(ESPN_LEAGUES).find((m) => m.path === path) || { path, name: '' }
+  if (competition?.competitors?.length) {
+    const event = espnEvent(
+      {
+        id: competition.id || espnId,
+        date: competition.date,
+        season: summary?.header?.season,
+        competitions: [competition],
+      },
+      meta,
+    )
+    if (event) {
+      // The summary payload carries the video rail; the scoreboard does not.
+      const video = findHighlight(summary)
+      if (video) event.video = video
+      return event
+    }
+  }
+  return null
+}
+
+/**
+ * Highlights arrive as a list of articles, some of which are videos. Only an
+ * entry that yields a usable YouTube id is returned, because the player needs
+ * one; anything else would render an empty frame.
+ */
+function findHighlight(summary) {
+  const candidates = [
+    ...(summary?.videos || []),
+    ...(summary?.articles || []),
+    ...(summary?.header?.competitions?.[0]?.links || []),
+  ]
+  for (const item of candidates) {
+    const links = [item?.links?.web?.href, item?.links?.mobile?.href, item?.href, item?.link]
+      .filter(Boolean)
+      .join(' ')
+    const match =
+      links.match(/[?&]v=([\w-]{6,})/) ||
+      links.match(/youtu\.be\/([\w-]{6,})/) ||
+      links.match(/embed\/([\w-]{6,})/)
+    if (match) return `https://www.youtube.com/watch?v=${match[1]}`
+  }
+  return ''
+}
+
+/** Scoreboard lookup for a fixture, used when the summary endpoint is empty. */
+export async function espnEventOnDay(path, espnId, day) {
   const dates = [day, ...offsetDays(day, -1, 1)].filter(Boolean)
   for (const date of dates) {
     const url = `https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${compactDate(date)}`
