@@ -38,6 +38,20 @@ export function tableLeagueBySlug(slug) {
   return TABLE_LEAGUES.find((l) => slugify(l.name) === slug) || null
 }
 
+/**
+ * Team names differ between providers ("Manchester City" vs "Man City",
+ * "Brighton and Hove Albion" vs "Brighton & Hove Albion"). Reduce to a
+ * comparable key before joining on them.
+ */
+export function normaliseTeam(name = '') {
+  return String(name)
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/\b(hove|albion|fc|afc|cf|sc|the)\b/g, '')
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/^man(city|utd|united)$/, 'manchester$1')
+}
+
 export function slugify(name) {
   return String(name)
     .toLowerCase()
@@ -69,13 +83,31 @@ export async function loadTable(league, season) {
 
   if (!result.value) return null
 
+  // Merge phase: ESPN's table has goals for/against and qualification notes but
+  // no recent form; TheSportsDB's has form. Take form from whichever provider
+  // did not win the row data, matched on normalised team name. If that provider
+  // is down, form stays empty rather than being guessed.
+  let rows = result.value.rows
+  if (!rows.some((r) => r.form)) {
+    try {
+      const extra = await getSeasonTable(league.id)
+      const byName = new Map(extra.rows.map((r) => [normaliseTeam(r.team), r.form]))
+      rows = rows.map((row) => ({
+        ...row,
+        form: row.form || byName.get(normaliseTeam(row.team)) || '',
+      }))
+    } catch {
+      /* form is optional; the table is still complete without it */
+    }
+  }
+
   return {
     league: league.name,
     country: league.country,
     sport: league.sport,
     espnPath: league.espn,
     season: result.value.season || season || '',
-    rows: result.value.rows,
+    rows,
     provider: result.value.provider || result.provider,
     errors: result.errors,
   }

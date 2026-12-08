@@ -216,7 +216,7 @@
               <h3 class="border-b border-line px-3 py-2 text-[0.75rem] font-semibold text-foreground">
                 {season.season} final table
               </h3>
-              <ol class="divide-y divide-line">
+              <ol class="list-none divide-y divide-line">
                 {#each season.rows.slice(0, 5) as row (row.team)}
                   <li class="flex items-center gap-2 px-3 py-1.5">
                     <span class="tabular w-4 shrink-0 text-[0.6875rem] text-muted-2">{row.rank}</span>
