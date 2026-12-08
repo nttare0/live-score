@@ -111,7 +111,10 @@ function espnEvent(raw, meta) {
   const video = links.find((l) => /highlight/i.test(l.text || l.href || ''))?.href || ''
 
   return {
-    id: `espn-${raw.id}`,
+    // A bare event id cannot be re-resolved without knowing which league feed
+    // to ask, so the sport path travels in the id. It is flattened to `~`
+    // because a slash would split the route segment.
+    id: `espn-${meta.path.replaceAll('/', '~')}-${raw.id}`,
     provider: 'espn',
     league: meta.name,
     leagueId: meta.id,
@@ -143,6 +146,37 @@ function espnEvent(raw, meta) {
     thumb: null,
     postponed: competition?.status?.type?.name === 'STATUS_POSTPONED',
   }
+}
+
+/**
+ * One fixture, for the match page. The scoreboard endpoint answers for a whole
+ * day, so this asks for the event's own date and picks it out.
+ */
+export async function espnEventById(path, espnId, day) {
+  const dates = [day, ...offsetDays(day, -1, 1)].filter(Boolean)
+  for (const date of dates) {
+    const url = `https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${compactDate(date)}`
+    const data = await json(url).catch(() => null)
+    const raw = (data?.events || []).find((e) => String(e.id) === String(espnId))
+    if (raw) {
+      const meta = Object.values(ESPN_LEAGUES).find((m) => m.path === path) || { path, name: '' }
+      return espnEvent(raw, meta)
+    }
+  }
+  return null
+}
+
+/** The given day plus a small window either side, as `YYYY-MM-DD`. */
+function offsetDays(day, before, after) {
+  const out = []
+  const base = new Date(`${day}T00:00:00Z`)
+  if (Number.isNaN(base.getTime())) return out
+  for (let i = -before; i <= after; i++) {
+    const d = new Date(base)
+    d.setUTCDate(d.getUTCDate() + i)
+    out.push(d.toISOString().slice(0, 10))
+  }
+  return out
 }
 
 /** One league, one day. */
