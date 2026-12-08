@@ -343,6 +343,8 @@ export async function espnStandings(sportPath, meta) {
     const draws = stat(entry, 'ties') ?? 0
     const losses = stat(entry, 'losses') ?? 0
     return {
+      // Ownership of truth: ESPN's own rank orders the table when every row
+      // has one. It is kept separately so a blank can be filled in later.
       rank: stat(entry, 'rank') ?? 0,
       team: entry.team?.displayName || entry.team?.name || '',
       teamId: String(entry.team?.id || ''),
@@ -368,8 +370,13 @@ export async function espnStandings(sportPath, meta) {
     }
   })
 
-  // Fan out: some sports sort by points, others by win percentage.
-  const sorted = sortRows(flagged, meta?.sport)
+  // ESPN's published rank wins when it is present for every row; otherwise fall
+  // back to the sport's own ordering. Sorting on points alone would misplace
+  // tied teams and disagree with the provider's own table.
+  const providerOrdered = flagged.every((r) => r.rank > 0)
+  const sorted = providerOrdered
+    ? [...flagged].sort((a, b) => a.rank - b.rank)
+    : sortRows(flagged, meta?.sport)
 
   // Fill in missing ranks per group, preserving provider order where present.
   const byGroup = new Map()

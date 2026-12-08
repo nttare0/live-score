@@ -52,7 +52,7 @@
     <table class={cn('w-full border-collapse text-left', rankedOnPoints ? 'min-w-[44rem]' : 'min-w-[40rem]')}>
       <caption class="sr-only">
         {leagueName} standings{#if season}, {season}{/if}. Columns: position, team, played, won,
-        {rankedOnPoints ? 'drawn, lost, goals for, goals against, goal difference and points' : 'lost, points for, points against, difference, win-loss record and win percentage'}{#if showForm} and recent form{/if}.
+        {rankedOnPoints ? 'drawn, lost, goals for, goals against, goal difference and points' : 'lost, points for, points against, difference, win-loss record and win percentage'}{showForm ? ' and recent form.' : '.'}
       </caption>
       <thead>
         <tr class="border-b border-line">

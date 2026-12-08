@@ -204,7 +204,10 @@ async function espnHistoryStandings(sportPath, year) {
     provider: 'espn',
   }))
 
-  rows.sort((a, b) => b.won - a.won || a.lost - b.lost)
+  // Same basis as the live table: football and hockey rank on points, the
+  // others on the record.
+  if (rankedOnPoints) rows.sort((a, b) => (b.points ?? 0) - (a.points ?? 0) || b.won - a.won)
+  else rows.sort((a, b) => b.won - a.won || a.lost - b.lost)
   rows.forEach((row, i) => {
     row.rank = i + 1
   })
