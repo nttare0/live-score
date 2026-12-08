@@ -3,17 +3,19 @@
   import { isLive } from '#lib/utils'
 
   /**
-   * A competition and its matches — LiveScore's primary unit of the scores
-   * feed. The competition header is a real link target when we know the league
-   * page; otherwise it is a plain heading, so nothing looks tappable that is not.
+   * A competition and its matches — LiveScore's primary unit of the scores feed.
+   *
+   * The header is a plain `<h3>`, not a control: we do not have a league page to
+   * link to, and something that looks tappable but is not is worse than plain
+   * text. The competition crest is the API's own league badge.
    */
-  let { league = '', country = '', badge = null, events = [], open = true, id = '' } = $props()
+  let { league = '', country = '', badge = null, events = [], open = true } = $props()
 
   const liveCount = $derived(events.filter((e) => isLive(e)).length)
 </script>
 
 <section class="border-b border-line last:border-0">
-  <div class="flex items-center gap-2 bg-surface-2/60 px-3 py-1.5 sm:px-4">
+  <div class="flex items-center gap-2 bg-surface-2/70 px-3 py-1.5 sm:px-4">
     {#if badge}
       <img
         src={badge}
@@ -24,8 +26,6 @@
         decoding="async"
         class="size-4 shrink-0 object-contain"
       />
-    {:else}
-      <span class="size-4 shrink-0 rounded-sm bg-line" aria-hidden="true"></span>
     {/if}
 
     <h3 class="min-w-0 flex-1 truncate text-[0.75rem] font-medium text-foreground">
