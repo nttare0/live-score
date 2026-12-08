@@ -176,13 +176,46 @@ export async function espnEventById(path, espnId) {
       meta,
     )
     if (event) {
-      // The summary payload carries the video rail; the scoreboard does not.
+      // The summary payload carries what the scoreboard does not: the real
+      // venue, the match statistics and, when ESPN has one, a highlight video.
+      const venue = summary?.gameInfo?.venue
+      if (venue?.fullName && !/to be (confirmed|determined)/i.test(venue.fullName)) {
+        event.venue = venue.fullName
+        event.city = venue.address?.city || event.city
+      }
+      event.stats = matchStats(summary?.boxscore)
       const video = findHighlight(summary)
       if (video) event.video = video
       return event
     }
   }
   return null
+}
+
+/**
+ * Side-by-side match statistics. Both teams publish the same stat list, so this
+ * returns only the stats both sides supplied, in the order they appear. Nothing
+ * is computed or filled in: a stat that one side is missing is dropped.
+ */
+function matchStats(boxscore) {
+  const [home, away] = boxscore?.teams || []
+  if (!home?.statistics || !away?.statistics) return []
+  const awayByName = new Map(away.statistics.map((s) => [s.name, s]))
+  const rows = []
+  for (const stat of home.statistics) {
+    const other = awayByName.get(stat.name)
+    if (!other) continue
+    if (stat.displayValue === undefined || other.displayValue === undefined) continue
+    // Percentages arrive as fractions with a displayValue that drops the %.
+    if (stat.name === 'passPct' || stat.name === 'crossPct' || stat.name === 'longballPct') continue
+    rows.push({
+      label: stat.label || stat.name,
+      home: stat.displayValue,
+      away: other.displayValue,
+    })
+    if (rows.length >= 8) break
+  }
+  return rows
 }
 
 /**

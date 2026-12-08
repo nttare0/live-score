@@ -173,6 +173,7 @@
   </section>
 
   <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
+    <div class="min-w-0 space-y-6">
     <section class="overflow-hidden rounded-card border border-line bg-surface">
       <h2 class="border-b border-line px-4 py-3 text-[0.8125rem] font-semibold text-foreground">Match detail</h2>
       <dl class="divide-y divide-line">
@@ -188,12 +189,39 @@
       </dl>
     </section>
 
+    {#if event.stats?.length}
+      <section aria-labelledby="stats-heading" class="overflow-hidden rounded-card border border-line bg-surface">
+        <div class="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
+          <h2 id="stats-heading" class="text-[0.8125rem] font-semibold text-foreground">Match stats</h2>
+          <p class="text-[0.625rem] uppercase tracking-[0.1em] text-muted-2">
+            {event.home.short} · {event.away.short}
+          </p>
+        </div>
+        <dl class="divide-y divide-line">
+          {#each event.stats as stat (stat.label)}
+            <div class="px-4 py-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <dt class="sr-only">{stat.label}</dt>
+                <dd class="tabular text-[0.75rem] font-semibold text-foreground">{stat.home}</dd>
+                <p class="flex-1 text-center text-[0.6875rem] uppercase tracking-[0.08em] text-muted-2">
+                  {stat.label}
+                </p>
+                <dd class="tabular text-[0.75rem] font-semibold text-foreground">{stat.away}</dd>
+              </div>
+            </div>
+          {/each}
+        </dl>
+      </section>
+    {/if}
+    </div>
+
     <aside class="space-y-4">
       <div class="rounded-card border border-line bg-surface p-4">
         <h2 class="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">About this data</h2>
         <p class="mt-2 text-[0.75rem] leading-relaxed text-muted">
-          Scores, kick-off times and venues come from TheSportsDB. The free tier updates every few
-          minutes rather than in real time, so treat the clock as a guide.
+          Scores, kick-off times, venues and match stats come from our sports data providers.
+          The free tiers update every few minutes rather than in real time, so treat the clock as
+          a guide.
         </p>
       </div>
       {#if event.video}
