@@ -308,6 +308,18 @@
     overflow-x: clip;
   }
 
+  /*
+   * Backstop for the whole document. Internal scrollers (the sport switcher,
+   * the league chips) keep their own `overflow-x: auto`; this only stops a
+   * stray wide element from shifting the entire page sideways, which is what a
+   * narrow phone used to show.
+   */
+  html,
+  body {
+    max-inline-size: 100%;
+    overflow-x: clip;
+  }
+
   /* Thin technical grid used behind hero / empty states. */
   .blueprint {
     background-image:
