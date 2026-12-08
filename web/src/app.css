@@ -20,10 +20,17 @@
  * two colours in a row, i.e. invalid, and every token collapses. The result is
  * a page that is black in both themes. Explicit values cannot fail that way.
  *
+ * The switched value lives in `data-theme` on <html>, set before first paint by
+ * the inline script in app.html. An earlier revision keyed the palette off
+ * `:root:has(> head > meta[name='color-scheme'])`, which made the entire theme
+ * depend on a `:has()` selector matching a meta tag's attribute — one DOM
+ * difference in that chain and the toggle silently did nothing. An attribute on
+ * the root element cannot drift like that.
+ *
  * Dark is the product default.
  */
 :root,
-:root:has(> head > meta[name='color-scheme'][content='dark']) {
+:root[data-theme='dark'] {
   color-scheme: dark;
 
   /* --- Surfaces ------------------------------------------------------- */
@@ -65,7 +72,7 @@
   --grid-line: rgb(244 245 247 / 0.05);
 }
 
-:root:has(> head > meta[name='color-scheme'][content='light']) {
+:root[data-theme='light'] {
   color-scheme: light;
 
   --ds-background-body: #f7f8fa;
@@ -298,6 +305,18 @@
 
   /* Rows must never force a horizontal scrollbar on a 320px phone. */
   .no-x-overflow {
+    overflow-x: clip;
+  }
+
+  /*
+   * Backstop for the whole document. Internal scrollers (the sport switcher,
+   * the league chips) keep their own `overflow-x: auto`; this only stops a
+   * stray wide element from shifting the entire page sideways, which is what a
+   * narrow phone used to show.
+   */
+  html,
+  body {
+    max-inline-size: 100%;
     overflow-x: clip;
   }
 
