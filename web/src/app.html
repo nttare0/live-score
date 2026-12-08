@@ -10,9 +10,10 @@
     -->
     <meta name="text-scale" content="scale" />
     <!--
-      Theme is driven by this meta tag, not a class on <html>. `dark` is the
-      product default; the toggle rewrites it to `light` or back to `dark`.
-      A user's stored choice is applied below before first paint.
+      Theme is driven by `data-theme` on <html>, which the inline script below
+      sets before first paint. `dark` is the product default; the toggle
+      rewrites the attribute to `light` or back to `dark`. The two theme-colour
+      tags follow the same attribute so the browser chrome matches the page.
     -->
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#1b1d23" media="(prefers-color-scheme: dark)" />
@@ -21,14 +22,23 @@
     <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.svg" />
     %sveltekit.head%
     <script>
-      // FOUC prevention only: no theme logic lives here beyond reading storage.
-      try {
-        var stored = localStorage.getItem('ls-color-scheme')
+      /*
+       * Applies the stored theme before first paint so there is no flash. The
+       * theme itself is an attribute on <html>; nothing here is trusted for
+       * anything but that value, and only 'light' or 'dark' are honoured.
+       */
+      (function () {
+        var stored = null
+        try {
+          stored = localStorage.getItem('ls-color-scheme')
+        } catch (e) {
+          stored = null
+        }
+        var theme = stored === 'light' || stored === 'dark' ? stored : 'dark'
+        document.documentElement.dataset.theme = theme
         var meta = document.querySelector('meta[name="color-scheme"]')
-        if (stored && meta) meta.content = stored
-      } catch (e) {
-        /* storage blocked: fall through to the default */
-      }
+        if (meta) meta.content = theme
+      })()
     </script>
   </head>
   <body data-sveltekit-preload-data="hover">

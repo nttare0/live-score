@@ -37,7 +37,7 @@
     </a>
   </nav>
 
-  <header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <header class="mb-4 space-y-3">
     <div class="min-w-0">
       <h1 class="text-[1.25rem] font-semibold tracking-[-0.02em] text-foreground sm:text-[1.5rem]">
         {data.league.name}
@@ -58,11 +58,12 @@
     </div>
 
     {#if data.others.length}
-      <nav aria-label="Other tables" class="flex flex-wrap gap-1.5">
+      <nav aria-label="Other tables" class="-mx-3.5 flex gap-1.5 overflow-x-auto px-3.5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+
         {#each data.others as other (other.slug)}
           <a
             href="/tables/{other.slug}"
-            class="rounded-full border border-line bg-surface px-2.5 py-1 text-[0.6875rem] font-medium text-muted transition-colors hover:text-foreground"
+            class="shrink-0 rounded-full border border-line bg-surface px-2.5 py-1 text-[0.6875rem] font-medium text-muted transition-colors hover:text-foreground"
           >
             {other.name}
           </a>
