@@ -70,8 +70,29 @@ async function get(path, params = {}) {
 /* Normalisers                                                         */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Some upstream rows describe a tennis match in `strEvent` ("Masters Cup
+ * Zverev vs Alcaraz") with no `strHomeTeam` / `strAwayTeam` at all. Inventing
+ * "Home" and "Away" there would be fabricated data, so those rows are dropped:
+ * a missing match is honest, a made-up one is not.
+ */
+function eventParticipants(raw) {
+  const home = (raw.strHomeTeam || '').trim()
+  const away = (raw.strAwayTeam || '').trim()
+  if (home && away) return { home, away }
+
+  // Only recover names the payload genuinely contains.
+  const [, matchup] = (raw.strEvent || '').split(/\s+vs?\.?\s+/i)
+  if (home && matchup) return { home, away: matchup.trim() }
+  if (away && matchup) return { home: matchup.trim(), away }
+
+  return null
+}
+
 function normalizeEvent(raw, league) {
   if (!raw) return null
+  const participants = eventParticipants(raw)
+  if (!participants) return null
   const home = Number(raw.intHomeScore)
   const away = Number(raw.intAwayScore)
   const hasScore = raw.intHomeScore !== null && raw.intAwayScore !== null
@@ -85,15 +106,15 @@ function normalizeEvent(raw, league) {
     round: raw.intRound || null,
     home: {
       id: raw.idHomeTeam ? String(raw.idHomeTeam) : '',
-      name: raw.strHomeTeam || 'Home',
-      short: raw.strHomeTeam || 'HOM',
+      name: participants.home,
+      short: participants.home,
       badge: raw.strHomeTeamBadge || null,
       score: Number.isFinite(home) && hasScore ? home : null,
     },
     away: {
       id: raw.idAwayTeam ? String(raw.idAwayTeam) : '',
-      name: raw.strAwayTeam || 'Away',
-      short: raw.strAwayTeam || 'AWY',
+      name: participants.away,
+      short: participants.away,
       badge: raw.strAwayTeamBadge || null,
       score: Number.isFinite(away) && hasScore ? away : null,
     },
@@ -437,6 +458,115 @@ export async function getTodayBoard() {
     results,
     updatedAt: new Date().toISOString(),
     failed: boards.length === 0,
+  }
+}
+
+/**
+ * A day of matches grouped by competition, which is the unit the scores feed
+ * renders. `day` is an ISO date (UTC). Away from today the sample has to come
+ * from the per-league fixture/result feeds, because the free tier's `eventsday`
+ * endpoint only answers for the current date.
+ */
+/**
+ * The API returns "English Premier League" and "NBA"; the feed reads better with
+ * the conventional competition names people search for.
+ */
+const LEAGUE_NAMES = {
+  'English Premier League': 'Premier League',
+  'Spanish La Liga': 'La Liga',
+  'Italian Serie A': 'Serie A',
+  'German Bundesliga': 'Bundesliga',
+  'French Ligue 1': 'Ligue 1',
+  'UEFA Champions League': 'Champions League',
+  'ATP World Tour': 'ATP Tour',
+  'WTA Tour': 'WTA Tour',
+  'American Major League Baseball': 'MLB',
+  'National Hockey League': 'NHL',
+  'National Basketball Association': 'NBA',
+  'Indian Premier League': 'IPL',
+}
+
+function fullLeagueName(name) {
+  if (!name) return 'Other competitions'
+  return LEAGUE_NAMES[name] ?? name
+}
+
+/** Group events into per-competition blocks, the unit the scores feed renders. */
+export function groupByCompetition(events) {
+  const byLeague = new Map()
+  for (const event of events) {
+    const key = event.leagueId || event.league || 'other'
+    if (!byLeague.has(key)) {
+      byLeague.set(key, {
+        key,
+        league: fullLeagueName(event.league),
+        country: '',
+        badge: event.leagueBadge || null,
+        events: [],
+      })
+    }
+    byLeague.get(key).events.push(event)
+  }
+
+  for (const group of byLeague.values()) {
+    const known = getLeague(group.key)
+    if (known?.country) group.country = known.country
+    group.events.sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff))
+  }
+
+  return [...byLeague.values()].sort((a, b) => b.events.length - a.events.length)
+}
+
+/**
+ * A day of matches grouped by competition, which is the unit the scores feed
+ * renders. `day` is an ISO date (UTC). Away from today the sample has to come
+ * from the per-league fixture/result feeds, because the free tier's `eventsday`
+ * endpoint only answers for the current date.
+ */
+export async function getDayBoard(day) {
+  const today = todayISO()
+  const boards = (
+    await Promise.all(
+      PRIMARY_LEAGUES.map(async (league) => {
+        try {
+          return await getLeagueBoard(league.id)
+        } catch {
+          return null
+        }
+      }),
+    )
+  ).filter(Boolean)
+
+  const all = dedupeEvents(boards.flatMap((b) => [...b.upcoming, ...b.results]))
+  const { live, rest } = splitLiveEvents(all)
+
+  // `eventsday` is authoritative for today and gives a much wider sample.
+  let dayEvents = []
+  if (day === today) {
+    const extra = await getDayEvents(today).catch(() => [])
+    dayEvents = dedupeEvents([...rest.filter((e) => e.date === today), ...extra])
+  } else {
+    dayEvents = rest.filter((e) => e.date === day)
+  }
+
+  const shown = new Set(dayEvents.map((e) => e.id))
+  const upcoming = rest
+    .filter((e) => !shown.has(e.id) && new Date(e.kickoff).getTime() > Date.now())
+    .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff))
+  const recent = rest
+    .filter((e) => !shown.has(e.id) && new Date(e.kickoff).getTime() <= Date.now())
+    .sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff))
+
+  return {
+    day,
+    live: live.filter((e) => e.date === day),
+    competitions: groupByCompetition(dayEvents),
+    upcoming: groupByCompetition(upcoming),
+    upcomingCount: upcoming.length,
+    recent: groupByCompetition(recent),
+    recentCount: recent.length,
+    total: dayEvents.length,
+    updatedAt: new Date().toISOString(),
   }
 }
 

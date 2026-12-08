@@ -1,127 +1,107 @@
 <script>
-  import PageHead from '#lib/sections/page-head.svelte'
-  import SectionHead from '#lib/sections/section-head.svelte'
-  import FeaturedMatch from '#components/match/featured-match.svelte'
-  import MatchBoard from '#components/match/match-board.svelte'
-  import FixtureRow from '#components/match/fixture-row.svelte'
+  import DateRail from '#components/match/date-rail.svelte'
+  import FeedSection from '#components/match/feed-section.svelte'
   import StandingsTable from '#components/match/standings-table.svelte'
-  import LiveTicker from '#components/match/live-ticker.svelte'
-  import { ArrowRight, TriangleAlert } from '@lucide/svelte'
+  import SportIcon from '#components/brand/sport-icon.svelte'
+  import { TriangleAlert, ArrowRight, Radio } from '@lucide/svelte'
 
   let { data } = $props()
-
-  const liveGroups = $derived(
-    data.live.length ? [{ key: 'live', label: 'In play', events: data.live }] : [],
-  )
-
-  const nextUpGroups = $derived(
-    data.nextUp.length ? [{ key: 'next', label: 'Kicking off soonest first', events: data.nextUp }] : [],
-  )
-
-  const latestGroups = $derived(
-    data.latest.length ? [{ key: 'latest', label: 'Most recent', events: data.latest }] : [],
-  )
 </script>
 
 <svelte:head>
-  <title>LiveScore — live scores and fixtures</title>
+  <title>{data.isToday ? 'Live scores & fixtures' : `${data.dayLabel} scores`} — LiveScore</title>
   <meta
     name="description"
-    content="Live scores, today's fixtures and results for football, basketball, tennis, cricket, baseball and hockey, from open sports data."
+    content="Football, basketball, tennis, cricket, baseball and hockey scores, fixtures and tables, from open sports data."
   />
 </svelte:head>
 
-<PageHead
-  eyebrow="Today"
-  title="Scores, right now"
-  updatedAt={data.updatedAt}
-  description="Live scores, results and upcoming fixtures across six sports, refreshed from open sports data."
-  meta={[
-    { label: 'Live', value: data.live.length },
-    { label: 'Today', value: data.todayCount },
-    { label: 'Next up', value: data.nextUp.length },
-  ]}
-/>
-
 <main class="shell py-4 sm:py-6">
   {#if data.failed}
-    <div class="mb-4 flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5">
+    <div class="mb-4 flex items-start gap-2.5 rounded-lg border border-line bg-surface p-3.5">
       <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
       <p class="text-[0.8125rem] leading-relaxed text-muted">
-        Scores could not be loaded right now. This is usually temporary — pull to refresh or try
-        again in a minute.
+        Scores could not be loaded right now. This is usually temporary — refresh in a minute.
       </p>
     </div>
   {/if}
 
-  <div class="space-y-6 sm:space-y-8">
-    {#if data.featured}
-      <FeaturedMatch event={data.featured} label={data.live.length ? 'Live now' : 'Next up'} />
-    {/if}
+  <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-7">
+    <div class="min-w-0">
+      <DateRail days={data.days} selected={data.day} class="mb-3" />
 
-    <LiveTicker events={data.live} />
+      <div class="mb-4 flex items-baseline justify-between gap-3 px-0.5">
+        <h1 class="text-[1.0625rem] font-semibold tracking-[-0.01em] text-foreground">
+          {data.dayLabel}
+        </h1>
+        {#if data.liveCount}
+          <span class="inline-flex shrink-0 items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-live">
+            <Radio class="size-3" aria-hidden="true" />
+            {data.liveCount} live
+          </span>
+        {:else}
+          <span class="shrink-0 text-[0.6875rem] text-muted-2">All times UTC</span>
+        {/if}
+      </div>
 
-    {#if data.live.length}
-      <MatchBoard
-        id="live"
-        title="Live now"
-        groups={liveGroups}
-        liveCount={data.live.length}
-        open={true}
-        emptyLabel="No matches are live at the moment."
+      {#if !data.hasAnything}
+        <div class="rounded-lg border border-line bg-surface px-4 py-12 text-center">
+          <p class="text-[0.9375rem] font-medium text-foreground">No matches right now</p>
+          <p class="mx-auto mt-1 max-w-xs text-[0.8125rem] leading-relaxed text-muted">
+            Nothing is scheduled for the competitions we cover on this date. Try another day, or
+            pick a sport below.
+          </p>
+        </div>
+      {/if}
+
+      <FeedSection
+        id="on-day"
+        title={data.isToday ? "Today's matches" : `Matches on ${data.dayLabel}`}
+        groups={data.competitions}
+        liveCount={data.liveCount}
       />
-    {/if}
 
-    {#if data.today.length}
-      <MatchBoard id="today" title="Today's matches" groups={data.today} open={true} />
-    {/if}
-
-    <MatchBoard
-      id="next"
-      title="Next up"
-      subtitle="The next fixture from every competition we cover"
-      groups={nextUpGroups}
-      open={data.today.length === 0}
-      lazy={true}
-      emptyLabel="No upcoming fixtures were returned."
-    />
-
-    {#if data.latest.length}
-      <MatchBoard
-        id="results"
-        title="Latest results"
-        groups={latestGroups}
-        lazy={true}
-        emptyLabel="No recent results yet."
+      <FeedSection
+        id="next"
+        title="Next up"
+        hint="Soonest first"
+        groups={data.upcoming}
       />
-    {/if}
 
-    <!-- Sports: cards on phones, a compact list on wide screens -->
-    <section aria-labelledby="sports-heading">
-      <SectionHead id="sports-heading" title="Browse by sport" hint="Every competition below is live data" />
-      <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-        {#each data.bySport as sport (sport.slug)}
-          <li>
-            <a
-              href="/{sport.slug}"
-              class="flex h-full flex-col justify-between gap-2 rounded-xl border border-line bg-surface p-3 transition-colors hover:border-line-strong hover:bg-surface-2 sm:p-4"
-            >
-              <span class="text-[0.875rem] font-semibold text-foreground">{sport.label}</span>
-              <span class="text-[0.6875rem] leading-snug text-muted-2">{sport.leagues} competitions</span>
-              <span class="flex items-center gap-1 text-[0.75rem] font-medium text-accent">
-                Open <ArrowRight class="size-3" aria-hidden="true" />
-              </span>
-            </a>
-          </li>
-        {/each}
-      </ul>
-    </section>
+      <FeedSection id="results" title="Latest results" groups={data.recent} />
+    </div>
 
-    {#if data.table}
-      <section aria-labelledby="table-heading">
-        <SectionHead id="table-heading" title="Premier League table" hint="Top eight" />
-        <StandingsTable rows={data.table.rows} season={data.table.season} league={data.table.league} />
-      </section>
-    {/if}
+    <aside class="min-w-0 space-y-5 lg:sticky lg:top-32" aria-label="Tables and sports">
+      {#if data.table}
+        <div>
+          <div class="mb-2 flex items-baseline justify-between gap-2">
+            <h2 class="text-[0.8125rem] font-semibold text-foreground">Premier League</h2>
+            <span class="text-[0.6875rem] text-muted-2">Top six</span>
+          </div>
+          <StandingsTable rows={data.table.rows} season={data.table.season} league={data.table.league} />
+        </div>
+      {/if}
+
+      <nav aria-labelledby="sports-heading">
+        <h2 id="sports-heading" class="mb-2 text-[0.8125rem] font-semibold text-foreground">
+          All sports
+        </h2>
+        <ul class="overflow-hidden rounded-lg border border-line bg-surface">
+          {#each data.bySport as sport (sport.slug)}
+            <li>
+              <a
+                href="/{sport.slug}"
+                class="flex items-center gap-2.5 border-b border-line px-3 py-2.5 last:border-0 transition-colors hover:bg-surface-2"
+              >
+                <SportIcon sport={sport.slug} class="size-4 shrink-0 text-muted" />
+                <span class="min-w-0 flex-1 truncate text-[0.8125rem] text-foreground">{sport.label}</span>
+                <span class="shrink-0 text-[0.6875rem] text-muted-2">{sport.leagues}</span>
+                <ArrowRight class="size-3.5 shrink-0 text-muted-2" aria-hidden="true" />
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </nav>
+    </aside>
   </div>
 </main>

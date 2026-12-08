@@ -55,15 +55,19 @@ architecture, not the React components:
   it back onto `color-scheme` with `:has()`, colours resolve through
   `light-dark()`, and the toggle offers System / Light / Dark. With JS disabled
   the page still follows the system preference.
-- `responsive-table`: one semantic `<table>` that adapts by *container* query
+- `user-experience/responsive-table`: one semantic `<table>` that adapts by *container* query
   (`container-type: inline-size`), with sticky column headers and cells that
   name their own column when stacked.
-- `responsive-disclosure` / `accordion`: score boards are native `<details>`
+- `user-experience/responsive-disclosure`: score boards are native `<details>`
   elements — browser-owned state, find-in-page expansion, no JS.
 - `declarative-dialog-popover-control`: the "More sports" menu is a native
   Popover, so it lives in the top layer and dismisses itself on light dismiss
   and Escape.
-- `form-factor-adaptation`: a 24px target minimum that rises to 44px under
+- Container queries are used **only inside components** (the standings table).
+  Page chrome — the header and its sport bar — uses media queries on purpose:
+  a container query on a wrapper cannot style that wrapper's siblings, which is
+  exactly the bug it caused the first time.
+- `user-experience/form-factor-adaptation`: a 24px target minimum that rises to 44px under
   `pointer: coarse`, container queries for component layout, fluid `clamp()`
   sizing, and `text-wrap: balance` on headings.
 - `optimize-image-priority`: crests carry intrinsic dimensions and an aspect

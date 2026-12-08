@@ -63,8 +63,8 @@
         liveCount={data.live.length}
         emptyLabel="This team is not playing right now."
       />
-      <MatchBoard id="fixtures" title="Upcoming" groups={data.upcoming} emptyLabel="No scheduled fixtures were returned." />
-      <MatchBoard id="results" title="Results" groups={data.results} emptyLabel="No recent results were returned." />
+      <MatchBoard id="fixtures" title="Upcoming" groups={data.upcoming} showLeague={true} emptyLabel="No scheduled fixtures were returned." />
+      <MatchBoard id="results" title="Results" groups={data.results} showLeague={true} emptyLabel="No recent results were returned." />
     </div>
 
     <aside>

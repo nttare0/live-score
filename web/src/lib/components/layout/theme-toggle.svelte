@@ -22,7 +22,6 @@
   let mode = $state(DEFAULT) // 'light' | 'dark'
   let systemDark = $state(true)
   let stored = $state(null)
-  let open = $state(false)
 
   const effective = $derived(stored ?? mode)
 
@@ -44,7 +43,7 @@
     // Choosing the value the system already uses means "follow the system again".
     if (next === (systemDark ? 'dark' : 'light')) apply(null)
     else apply(next)
-    open = false
+    document.getElementById('theme-menu')?.hidePopover()
   }
 
   onMount(() => {
@@ -87,22 +86,21 @@
   ])
 </script>
 
-<svelte:window
-  onclick={(event) => {
-    if (open && !event.target.closest('[data-theme-control]')) open = false
-  }}
-  onkeydown={(event) => {
-    if (open && event.key === 'Escape') open = false
-  }}
-/>
-
+<!--
+  The trigger and its panel are a native Popover pair, so the panel renders in
+  the top layer (never clipped, never fighting a stacking context) and gets
+  light-dismiss + Escape from the platform. CSS anchor positioning pins it
+  under the button on browsers that support it; `inset-inline-end` is the
+  fallback that keeps it on-screen everywhere else.
+-->
 <div class="relative" data-theme-control>
   <button
     type="button"
-    onclick={() => (open = !open)}
+    id="theme-trigger"
+    popovertarget="theme-menu"
+    style="anchor-name: --theme-trigger"
     class="grid size-10 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-foreground sm:size-9"
     aria-label="Theme: {stored ? effective : 'follow system'} ({effective})"
-    aria-expanded={open}
     aria-haspopup="menu"
   >
     {#if effective === 'dark'}
@@ -112,12 +110,13 @@
     {/if}
   </button>
 
-  {#if open}
-    <div
-      role="menu"
-      aria-label="Colour theme"
-      class="absolute right-0 top-full z-50 mt-1 w-52 overflow-hidden rounded-lg border border-line bg-surface p-1 shadow-xl"
-    >
+  <div
+    id="theme-menu"
+    popover
+    role="menu"
+    aria-label="Colour theme"
+    class="theme-menu w-56 overflow-hidden rounded-lg border border-line bg-surface p-1 shadow-xl"
+  >
       {#each options as option (option.id)}
         <button
           type="button"
@@ -132,7 +131,7 @@
           )}
         >
           <option.icon class="size-4 shrink-0" aria-hidden="true" />
-          <span class="min-w-0 flex-1">{option.label}</span>
+              <span class="min-w-0 flex-1">{option.label}</span>
           {#if option.id === 'system'}
             <span class="text-[0.6875rem] text-muted-2">{systemDark ? 'dark' : 'light'}</span>
           {/if}
@@ -140,7 +139,29 @@
             <Check class="size-3.5 shrink-0 text-accent" aria-hidden="true" />
           {/if}
         </button>
-      {/each}
-    </div>
-  {/if}
+    {/each}
+  </div>
 </div>
+
+<style>
+  .theme-menu {
+    margin: 0;
+    /* Fallback placement: pinned just under the top-right controls. */
+    position: fixed;
+    inset-block-start: 3.75rem;
+    inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+  }
+
+  /* Progressive enhancement: exact anchoring under its trigger. */
+  @supports (anchor-name: --a) {
+    .theme-menu {
+      position-anchor: --theme-trigger;
+      inset-block-start: anchor(bottom);
+      inset-inline-end: auto;
+      inset-inline-start: anchor(right);
+      margin-block-start: 0.375rem;
+      translate: -100% 0;
+      margin-inline-start: 0;
+    }
+  }
+</style>

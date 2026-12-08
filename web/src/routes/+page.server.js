@@ -1,56 +1,46 @@
-import { getTodayBoard, getSeasonTable } from '#lib/server/sportsdb'
-import { groupByDay } from '#lib/sections/group-events'
+import { getDayBoard, getSeasonTable } from '#lib/server/sportsdb'
 import { SPORT_LIST, SPORTS } from '#lib/sports'
-import { formatTime } from '#lib/utils'
+import { dayWindow, normaliseDay, longDate } from '#lib/utils'
 
-export async function load() {
-  const board = await getTodayBoard().catch(() => null)
+export async function load({ url }) {
+  const day = normaliseDay(url.searchParams.get('day'))
+  const today = new Date().toISOString().slice(0, 10)
 
-  const live = board?.live ?? []
-  const todays = board?.todayEvents ?? []
+  const board = await getDayBoard(day).catch(() => null)
 
-  // "Upcoming" is the next real fixture in every tracked league, one row each.
-  const nextUp = (board?.boards ?? [])
-    .map((b) => b.upcoming.find((e) => new Date(e.kickoff).getTime() > Date.now()))
-    .filter(Boolean)
-    .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff))
-    .slice(0, 8)
+  const competitions = board?.competitions ?? []
+  const upcoming = board?.upcoming ?? []
+  const recent = board?.recent ?? []
 
-  const latest = (board?.results ?? [])
-    .filter((e) => e.home.score !== null)
-    .sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff))
-    .slice(0, 6)
-
+  // The table sidebar only makes sense on the football feed.
   let table = null
   try {
     const data = await getSeasonTable(SPORTS.football.primaryLeague)
     if (data.rows.length) {
-      table = { league: 'Premier League', ...data, rows: data.rows.slice(0, 8) }
+      table = { league: 'Premier League', ...data, rows: data.rows.slice(0, 6) }
     }
   } catch {
     table = null
   }
 
-  const featured = live[0] ?? nextUp[0] ?? latest[0] ?? null
-
-  const bySport = SPORT_LIST.map((sport) => ({
-    slug: sport.slug,
-    label: sport.label,
-    blurb: sport.blurb,
-    count: (board?.boards ?? []).filter((b) => b.league.sport === sport.slug).length,
-    leagues: sport.leagues.length,
-  }))
-
   return {
-    featured,
-    live,
-    today: groupByDay(todays).slice(0, 3),
-    todayCount: todays.length,
-    nextUp,
-    latest,
+    day,
+    isToday: day === today,
+    dayLabel: longDate(day),
+    days: dayWindow(3, 5),
+    competitions,
+    upcoming,
+    recent,
+    total: board?.total ?? 0,
+    liveCount: board?.live?.length ?? 0,
+    hasAnything: competitions.length + upcoming.length + recent.length > 0,
     table,
-    bySport,
+    bySport: SPORT_LIST.map((sport) => ({
+      slug: sport.slug,
+      label: sport.label,
+      leagues: sport.leagues.length,
+    })),
     updatedAt: board?.updatedAt ?? new Date().toISOString(),
-    failed: !board || board.failed,
+    failed: !board,
   }
 }
