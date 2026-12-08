@@ -50,7 +50,9 @@
                 <h3 class="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold text-foreground">
                   {entry.name}
                 </h3>
-                {#if entry.season}
+                {#if entry.groupLabel}
+                  <span class="shrink-0 text-[0.625rem] text-muted-2">{entry.groupLabel}</span>
+                {:else if entry.season}
                   <span class="shrink-0 text-[0.625rem] text-muted-2">{entry.season}</span>
                 {/if}
               </div>
@@ -63,8 +65,8 @@
                       <TeamBadge src={row.badge} name={row.team} size="xs" />
                       <span class="min-w-0 flex-1 truncate text-[0.8125rem] text-foreground">{row.team}</span>
                       <span class="tabular shrink-0 text-[0.6875rem] text-muted-2">{row.played}</span>
-                      <span class="tabular w-7 shrink-0 text-right text-[0.8125rem] font-semibold text-foreground">
-                        {row.points}
+                      <span class="tabular w-10 shrink-0 text-right text-[0.8125rem] font-semibold text-foreground">
+                        {entry.rankedOnPoints ? row.points : `${row.won}–${row.lost}`}
                       </span>
                     </li>
                   {/each}
