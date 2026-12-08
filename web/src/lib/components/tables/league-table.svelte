@@ -26,6 +26,10 @@
   // Football and hockey score goals and rank on points. Basketball and
   // baseball accumulate hundreds of points, so those columns read PF/PA/DIFF
   // and the ranking column becomes the win percentage.
+  // Recent form comes from the secondary provider; when it is down, or does not
+  // cover the competition, the whole column is dropped rather than shown empty.
+  const showForm = $derived(rows.some((r) => r.form))
+
   const forLabel = $derived(rankedOnPoints ? 'GF' : 'PF')
   const againstLabel = $derived(rankedOnPoints ? 'GA' : 'PA')
   const diffLabel = $derived(rankedOnPoints ? 'GD' : 'DIFF')
@@ -48,7 +52,7 @@
     <table class={cn('w-full border-collapse text-left', rankedOnPoints ? 'min-w-[44rem]' : 'min-w-[40rem]')}>
       <caption class="sr-only">
         {leagueName} standings{#if season}, {season}{/if}. Columns: position, team, played, won,
-        {rankedOnPoints ? 'drawn, lost, goals for, goals against, goal difference, points' : 'lost, points for, points against, difference, win-loss record and win percentage'} and recent form.
+        {rankedOnPoints ? 'drawn, lost, goals for, goals against, goal difference and points' : 'lost, points for, points against, difference, win-loss record and win percentage'}{#if showForm} and recent form{/if}.
       </caption>
       <thead>
         <tr class="border-b border-line">
@@ -69,7 +73,9 @@
             <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">W-L</th>
             <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">PCT</th>
           {/if}
-          <th scope="col" class="py-2 pl-2 pr-3 text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">Last 5</th>
+          {#if showForm}
+            <th scope="col" class="py-2 pl-2 pr-3 text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">Last 5</th>
+          {/if}
         </tr>
       </thead>
       <tbody>
@@ -113,6 +119,7 @@
               <td class="tabular whitespace-nowrap px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.won}–{row.lost}</td>
               <td class="tabular px-1.5 py-2 text-center text-[0.8125rem] font-semibold text-foreground">{winPct(row)}</td>
             {/if}
+            {#if showForm}
             <td class="py-2 pl-2 pr-3">
               {#if row.form}
                 <span class="flex items-center gap-0.5">
@@ -133,6 +140,7 @@
                 <span class="text-[0.6875rem] text-muted-2" title="Recent form not published by our sources">—</span>
               {/if}
             </td>
+            {/if}
           </tr>
         {/each}
       </tbody>
