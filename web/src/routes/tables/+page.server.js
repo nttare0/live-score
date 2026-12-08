@@ -6,6 +6,10 @@ export async function load() {
   const entries = await Promise.all(
     TABLE_LEAGUES.map(async (league) => {
       const table = await loadTable(league).catch(() => null)
+      // Grouped sports publish one table per conference. The card must show one
+      // group's top, not a mixture of both, and rank within that group.
+      const group = table?.groups?.length ? table.groups[0] : null
+      const rows = group ? group.rows : (table?.rows ?? [])
       return {
         slug: league.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
         name: league.name,
@@ -13,8 +17,9 @@ export async function load() {
         sport: league.sport,
         season: table?.season || '',
         provider: table?.provider || null,
-        top: table ? table.rows.slice(0, 5) : [],
-        groupLabel: table?.groups?.length ? table.groups[0].name : '',
+        top: rows.slice(0, 5),
+        groupLabel: group?.name || '',
+        rankedOnPoints: table?.rankedOnPoints ?? true,
         available: Boolean(table && table.rows.length),
       }
     }),
