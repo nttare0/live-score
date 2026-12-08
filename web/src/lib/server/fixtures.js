@@ -95,8 +95,16 @@ function espnEvent(raw, meta) {
   if (!home?.team?.displayName || !away?.team?.displayName) return null
 
   const state = espnStatus(competition)
+  /**
+   * Only a completed or in-progress match has a score. ESPN sends "0" for
+   * fixtures that have not kicked off, and rendering that as 0–0 on a scheduled
+   * match would state a result that does not exist.
+   */
   const scoreOf = (side) => {
-    const n = Number(side?.score)
+    if (state === 'SCHEDULED') return null
+    const raw = side?.score
+    if (raw === undefined || raw === null || raw === '') return null
+    const n = Number(raw)
     return Number.isFinite(n) ? n : null
   }
   const links = competition?.links || []
