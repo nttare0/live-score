@@ -208,10 +208,15 @@ function matchStats(boxscore) {
     if (stat.displayValue === undefined || other.displayValue === undefined) continue
     // Percentages arrive as fractions with a displayValue that drops the %.
     if (stat.name === 'passPct' || stat.name === 'crossPct' || stat.name === 'longballPct') continue
+    // possessionPct's displayValue drops the percent sign; SHOTS arrives in
+    // caps. Normalise both so the stat list reads evenly.
+    const pct = stat.name === 'possessionPct'
+    const label = stat.label || stat.name
+    const tidy = (v) => (pct ? `${v}%` : v)
     rows.push({
-      label: stat.label || stat.name,
-      home: stat.displayValue,
-      away: other.displayValue,
+      label: label === label.toUpperCase() ? label[0] + label.slice(1).toLowerCase() : label,
+      home: tidy(stat.displayValue),
+      away: tidy(other.displayValue),
     })
     if (rows.length >= 8) break
   }
