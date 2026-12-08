@@ -1,25 +1,20 @@
 <script>
-  import { cn } from '#lib/utils'
   import TeamBadge from '#components/brand/team-badge.svelte'
+  import LeagueTable from '#components/tables/league-table.svelte'
   import { ArrowLeft, TriangleAlert, Database } from '@lucide/svelte'
 
   let { data } = $props()
 
   const sportLabel = { football: 'Football', basketball: 'Basketball', hockey: 'Hockey', baseball: 'Baseball' }
 
-  const formClass = {
-    W: 'bg-win text-[var(--color-ink-on-success)]',
-    D: 'bg-surface-3 text-muted',
-    L: 'bg-loss text-[var(--color-ink-on-error)]',
-  }
+  const leagueName = $derived(data.league.name)
 
-  const zoneClass = (row) => {
-    const note = (row.note || '').toLowerCase()
-    if (note.includes('champions') || note.includes('playoff')) return 'bg-accent'
-    if (note.includes('europa') || note.includes('qualification')) return 'bg-gold'
-    if (note.includes('relegat')) return 'bg-loss'
-    return 'bg-transparent'
-  }
+  // Football and hockey rank on points. Basketball and baseball rank on the
+  // record, so the table swaps those columns instead of printing a fake 0.
+  const rankedOnPoints = $derived(data.rows.some((r) => r.points !== null && r.points !== undefined))
+
+  // Leaders panels only make sense where "scored" means goals.
+  const showGoalLeaders = $derived(data.league.sport === 'football' || data.league.sport === 'hockey')
 </script>
 
 <svelte:head>
@@ -87,7 +82,8 @@
       </div>
     </div>
   {:else}
-    <!-- Leaders -->
+    <!-- Leaders: only where "scored" means goals, not accumulated points. -->
+    {#if showGoalLeaders}
     <div class="mb-4 grid gap-2 sm:grid-cols-2">
       {#if data.bestAttack.length}
         <div class="rounded-lg border border-line bg-surface px-3 py-2.5">
@@ -118,120 +114,29 @@
         </div>
       {/if}
     </div>
+    {/if}
 
-    <!-- Split tables (NBA conferences, NHL divisions, MLB leagues) -->
     {#if data.groups.length}
       {#each data.groups as group (group.name)}
-        <section class="mb-5" aria-labelledby="group-{group.name}">
-          <h2 id="group-{group.name}" class="mb-2 text-[0.875rem] font-semibold text-foreground">
-            {group.name}
-          </h2>
-          <div class="overflow-hidden rounded-lg border border-line bg-surface">
-            <ul class="divide-y divide-line">
-              {#each group.rows as row (row.team)}
-                <li class="flex items-center gap-2 px-3 py-2">
-                  <span class="tabular w-4 shrink-0 text-[0.6875rem] text-muted-2">{row.rank}</span>
-                  <TeamBadge src={row.badge} name={row.team} size="xs" />
-                  <span class="min-w-0 flex-1 truncate text-[0.8125rem] text-foreground">{row.team}</span>
-                  <span class="tabular shrink-0 text-[0.6875rem] text-muted-2">
-                    {row.won}–{row.lost}
-                  </span>
-                  <span class="tabular w-9 shrink-0 text-right text-[0.8125rem] font-semibold text-foreground">
-                    {row.points}
-                  </span>
-                </li>
-              {/each}
-            </ul>
-          </div>
-        </section>
+        <div class="mb-5">
+          <LeagueTable
+            rows={group.rows}
+            title={group.name}
+            id="group-{group.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}"
+            leagueName={data.league.name}
+            season={data.season}
+            {rankedOnPoints}
+          />
+        </div>
       {/each}
     {:else}
-    <!-- Full table -->
-    <section aria-labelledby="table-heading">
-      <div class="mb-2 flex items-baseline justify-between gap-2">
-        <h2 id="table-heading" class="text-[0.875rem] font-semibold text-foreground">Full table</h2>
-        <p class="text-[0.6875rem] text-muted-2">Swipe the table to see every column</p>
-      </div>
-
-      <!-- Scrollable region: keyboard users must be able to scroll it. -->
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div
-        class="overflow-x-auto rounded-lg border border-line bg-surface [scrollbar-width:thin]"
-        role="region"
-        aria-labelledby="table-heading"
-        tabindex="0"
-      >
-        <table class="w-full min-w-[46rem] border-collapse text-left">
-          <caption class="sr-only">
-            {data.league.name} standings, {data.season}. Columns: position, team, played, won,
-            drawn, lost, goals for, goals against, goal difference, points and recent form.
-          </caption>
-          <thead>
-            <tr class="border-b border-line">
-              <th scope="col" class="sticky left-0 z-10 bg-surface py-2 pl-3 pr-1 text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">#</th>
-              <th scope="col" class="sticky left-7 z-10 bg-surface py-2 pr-2 text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">Team</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">P</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">W</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">D</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">L</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">GF</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">GA</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">GD</th>
-              <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">Pts</th>
-              <th scope="col" class="py-2 pl-2 pr-3 text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">Last 5</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each data.rows as row (row.team)}
-              <tr class="border-b border-line last:border-0 hover:bg-surface-2">
-                <th scope="row" class="sticky left-0 z-10 bg-surface py-2 pl-3 pr-1">
-                  <span class="flex items-center gap-1.5">
-                    <span class={cn('h-4 w-[3px] rounded-full', zoneClass(row))} aria-hidden="true"></span>
-                    <span class="tabular text-[0.75rem] font-medium text-muted">{row.rank}</span>
-                  </span>
-                </th>
-                <td class="sticky left-7 z-10 bg-surface py-2 pr-2">
-                  <span class="flex items-center gap-2">
-                    <TeamBadge src={row.badge} name={row.team} size="xs" />
-                    <span class="whitespace-nowrap text-[0.8125rem] font-medium text-foreground">{row.team}</span>
-                  </span>
-                </td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.played}</td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.won}</td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.drawn}</td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.lost}</td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.goalsFor ?? '—'}</td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.goalsAgainst ?? '—'}</td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">
-                  {row.goalDiff > 0 ? '+' : ''}{row.goalDiff}
-                </td>
-                <td class="tabular px-1.5 py-2 text-center text-[0.8125rem] font-semibold text-foreground">{row.points}</td>
-                <td class="py-2 pl-2 pr-3">
-                  {#if row.form}
-                    <span class="flex items-center gap-0.5">
-                      {#each row.form.split('') as token, i (i)}
-                        <span
-                          class={cn(
-                            'grid size-4 place-items-center rounded-sm text-[0.5rem] font-bold',
-                            formClass[token] ?? formClass.D,
-                          )}
-                          title={token === 'W' ? 'Win' : token === 'L' ? 'Loss' : 'Draw'}
-                        >
-                          <span class="sr-only">{token === 'W' ? 'Win' : token === 'L' ? 'Loss' : 'Draw'}</span>
-                          <span aria-hidden="true">{token}</span>
-                        </span>
-                      {/each}
-                    </span>
-                  {:else}
-                    <span class="text-[0.6875rem] text-muted-2">—</span>
-                  {/if}
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <LeagueTable
+        rows={data.rows}
+        title="Full table"
+        {leagueName}
+        season={data.season}
+        {rankedOnPoints}
+      />
     {/if}
 
     <!-- Season history -->
@@ -252,7 +157,9 @@
                     <span class="tabular w-4 shrink-0 text-[0.6875rem] text-muted-2">{row.rank}</span>
                     <TeamBadge src={row.badge} name={row.team} size="xs" />
                     <span class="min-w-0 flex-1 truncate text-[0.75rem] text-foreground">{row.team}</span>
-                    <span class="tabular shrink-0 text-[0.75rem] font-semibold text-foreground">{row.points}</span>
+                    <span class="tabular shrink-0 text-[0.75rem] font-semibold text-foreground">
+                      {row.points !== null && row.points !== undefined ? row.points : `${row.won}–${row.lost}`}
+                    </span>
                   </li>
                 {/each}
               </ol>

@@ -178,7 +178,9 @@ export async function espnDayBoard(sportSlug, day) {
 function sortRows(rows, sport) {
   const pct = (r) => (r.won + r.drawn + r.lost ? r.won / (r.won + r.drawn + r.lost) : 0)
   const byPoints = (a, b) =>
-    b.points - a.points || (b.goalDiff ?? 0) - (a.goalDiff ?? 0) || b.won - a.won
+    (b.points ?? 0) - (a.points ?? 0) ||
+    (b.goalDiff ?? 0) - (a.goalDiff ?? 0) ||
+    b.won - a.won
   const byPct = (a, b) => pct(b) - pct(a) || b.won - a.won
   return [...rows].sort(sport === 'basketball' || sport === 'baseball' ? byPct : byPoints)
 }
@@ -222,7 +224,9 @@ export async function espnStandings(sportPath, meta) {
       goalsFor: stat(entry, 'pointsFor'),
       goalsAgainst: stat(entry, 'pointsAgainst'),
       goalDiff: stat(entry, 'pointDifferential') ?? 0,
-      points: stat(entry, 'points') ?? 0,
+      // Football and hockey rank on points; basketball and baseball do not
+      // publish them, so this stays null and the UI shows the record instead.
+      points: stat(entry, 'points'),
       ppg: stat(entry, 'ppg'),
       // ESPN ships form as a separate "recent" feed; TheSportsDB supplies it in
       // the table row, so this stays empty here rather than being guessed.
@@ -253,7 +257,9 @@ export async function espnStandings(sportPath, meta) {
 
   return {
     league: meta?.name || data.name || '',
-    season: groups[0]?.abbreviation || groups[0]?.name || '',
+    // For a single-group feed the child label is the season ("2026-27").
+    // Multi-group feeds label children by conference, which is not a season.
+    season: /\d{4}/.test(groups[0]?.abbreviation || '') ? groups[0].abbreviation : '',
     rows: sorted,
     groups: groups2.length > 1 ? groups2 : [],
     provider: 'espn',

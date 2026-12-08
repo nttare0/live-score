@@ -182,12 +182,21 @@ async function espnHistoryStandings(sportPath, year) {
     goalsFor: stat(entry, 'pointsFor'),
     goalsAgainst: stat(entry, 'pointsAgainst'),
     goalDiff: stat(entry, 'pointDifferential') ?? 0,
-    points: stat(entry, 'points') ?? 0,
+    // `points` only exists for football and hockey. For basketball and
+    // baseball the record is the ranking basis, so leave points null rather
+    // than substituting an unrelated stat.
+    points: stat(entry, 'points'),
     form: '',
     note: entry.note?.description || '',
     provider: 'espn',
   }))
-  return { season: String(year), rows: rows.sort((a, b) => a.rank - b.rank) }
+
+  rows.sort((a, b) => b.won - a.won || a.lost - b.lost)
+  rows.forEach((row, i) => {
+    row.rank = i + 1
+  })
+
+  return { season: String(year), rows }
 }
 
 /* ------------------------------------------------------------------ */
