@@ -137,7 +137,7 @@ export async function loadHistory(league, count = 5) {
   const seasons = await Promise.all(
     years.map(async (year) => {
       try {
-        const data = await espnHistoryStandings(league.espn, year)
+        const data = await espnHistoryStandings(league.espn, year, rankedOnPoints)
         return data.rows.length
           ? {
               year,
@@ -173,7 +173,7 @@ async function espnSeasonYears(sportPath) {
   return (data.leagues?.[0]?.season?.years || []).map((y) => y.year).filter(Boolean)
 }
 
-async function espnHistoryStandings(sportPath, year) {
+async function espnHistoryStandings(sportPath, year, rankedOnPoints) {
   const res = await fetch(
     `https://site.api.espn.com/apis/v2/sports/${sportPath}/standings?season=${year}`,
     { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) },
