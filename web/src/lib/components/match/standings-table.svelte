@@ -21,9 +21,9 @@
   // Status fills are paired with their `on-*` colour token, so the chip text
   // keeps its contrast in both schemes (Astryx: --color-on-* roles).
   const formClass = {
-    W: 'bg-win text-[var(--color-on-success)]',
+    W: 'bg-win text-[var(--color-ink-on-success)]',
     D: 'bg-surface-3 text-muted',
-    L: 'bg-loss text-[var(--color-on-error)]',
+    L: 'bg-loss text-[var(--color-ink-on-error)]',
   }
 
   const zone = (rank) => (rank <= 4 ? 'bg-accent' : rank === 5 ? 'bg-gold' : 'bg-transparent')
@@ -162,14 +162,14 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    background: var(--color-background-surface);
-    border-block-end: 1px solid var(--color-border-default);
+    background: var(--color-surface);
+    border-block-end: 1px solid var(--color-line);
     padding-block: 0.5rem;
     font-size: 0.625rem;
     font-weight: 500;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--color-text-tertiary);
+    color: var(--color-muted-2);
     text-align: center;
   }
 
@@ -187,13 +187,13 @@
   }
 
   .standings tbody tr {
-    border-block-end: 1px solid var(--color-border-default);
+    border-block-end: 1px solid var(--color-line);
   }
   .standings tbody tr:last-child {
     border-block-end: 0;
   }
   .standings tbody tr:hover {
-    background: var(--color-background-muted);
+    background: var(--color-surface-2);
   }
 
   .standings td,
@@ -244,7 +244,7 @@
     inline-size: 2.25rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-secondary);
+    color: var(--color-muted);
   }
 
   .cell-pts {
@@ -294,7 +294,7 @@
     .standings tbody tr {
       position: relative;
       padding: 0.5rem 0.75rem 0.5rem 0.875rem;
-      border-block-end: 1px solid var(--color-border-default);
+      border-block-end: 1px solid var(--color-line);
     }
 
     /*
@@ -340,7 +340,7 @@
     /* "Pl 14", "W 9" … reads as a caption paired with its value. */
     .cell-num::before {
       content: attr(data-label);
-      color: var(--color-text-tertiary);
+      color: var(--color-muted-2);
     }
 
     .cell-pts {

@@ -3,8 +3,8 @@
   import TeamBadge from '#components/brand/team-badge.svelte'
   import LiveDot from '#components/brand/live-dot.svelte'
   import Badge from '#components/ui/badge.svelte'
-  import Button from '#components/ui/button.svelte'
-  import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, Play, TriangleAlert } from '@lucide/svelte'
+  import HighlightPlayer from '#components/match/highlight-player.svelte'
+  import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, TriangleAlert } from '@lucide/svelte'
 
   let { data } = $props()
 
@@ -172,10 +172,12 @@
         </p>
       </div>
       {#if event.video}
-        <Button href={event.video} target="_blank" rel="noreferrer" variant="outline" class="w-full justify-between">
-          Watch highlights
-          <Play class="size-3.5" />
-        </Button>
+        <div>
+          <h2 class="mb-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">
+            Highlights
+          </h2>
+          <HighlightPlayer url={event.video} title="{event.home.name} vs {event.away.name} highlights" />
+        </div>
       {/if}
     </aside>
   </div>
