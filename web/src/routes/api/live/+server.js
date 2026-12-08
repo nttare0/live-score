@@ -1,7 +1,6 @@
 import { json } from '@sveltejs/kit'
-import { getSportOverview, getHeadlines } from '#lib/server/sportsdb'
+import { getLiveSnapshot, getTodayBoard } from '#lib/server/sportsdb'
 import { SPORTS } from '#lib/sports'
-import { splitLive } from '#lib/sections/group-events'
 
 /**
  * Polled by the browser every 20s to keep scores moving without a full reload.
@@ -15,21 +14,18 @@ export async function GET({ url, setHeaders }) {
 
   try {
     if (sport && SPORTS[sport]) {
-      const overview = await getSportOverview(sport)
-      const { live } = splitLive(overview.fixtures)
-      const events = dedupe([...overview.liveNow, ...live])
+      const events = await getLiveSnapshot(sport)
       return json({
         sport,
         updatedAt: new Date().toISOString(),
-        events: events.map(summarise),
+        events: dedupe(events).map(summarise),
       })
     }
 
-    const headlines = await getHeadlines()
-    const { live } = splitLive(headlines)
+    const board = await getTodayBoard()
     return json({
       updatedAt: new Date().toISOString(),
-      events: live.map(summarise),
+      events: dedupe(board.live).map(summarise),
     })
   } catch (err) {
     return json({ error: 'upstream_unavailable', detail: String(err?.message || err) }, { status: 502 })

@@ -1,19 +1,33 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--
+      Opt into the operating system's text scale (Modern Web Guidance:
+      respect-os-text-scale). Browsers that support it scale 1rem to match the
+      user's Dynamic Type / font-size setting; everything here is sized in rem.
+    -->
+    <meta name="text-scale" content="scale" />
+    <!--
+      Theme is driven by this meta tag, not a class on <html>. `dark` is the
+      product default; the toggle rewrites it to `light` or back to `dark`.
+      A user's stored choice is applied below before first paint.
+    -->
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1b1d23" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.svg" />
     %sveltekit.head%
     <script>
-      // Resolve the theme before first paint so there is no flash.
+      // FOUC prevention only: no theme logic lives here beyond reading storage.
       try {
-        const stored = localStorage.getItem('ls-theme')
-        const dark = stored ? stored === 'dark' : true
-        document.documentElement.classList.toggle('dark', dark)
-      } catch {
-        document.documentElement.classList.add('dark')
+        var stored = localStorage.getItem('ls-color-scheme')
+        var meta = document.querySelector('meta[name="color-scheme"]')
+        if (stored && meta) meta.content = stored
+      } catch (e) {
+        /* storage blocked: fall through to the default */
       }
     </script>
   </head>

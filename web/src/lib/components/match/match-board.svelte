@@ -1,61 +1,62 @@
 <script>
   import { cn } from '#lib/utils'
-  import FixtureRow from './fixture-row.svelte'
-  import { Radio } from '@lucide/svelte'
+  import MatchRow from './match-row.svelte'
+  import Disclosure from '#components/ui/disclosure.svelte'
 
   /**
-   * Score board — grouped list of fixtures with a sticky section header.
-   * Structure follows shadcn/ui card composition, not a new visual language.
+   * A titled list of matches, rendered as a native `<details>` disclosure.
+   *
+   * `groups` is an array of { key, label, events }. The league name is already
+   * in the summary, so rows inside a board do not repeat it; `showLeague` stays
+   * on when the board mixes competitions (the team page does).
    */
   let {
-    title = 'Fixtures',
+    id = 'board',
+    title = '',
     subtitle = '',
     groups = [],
     liveCount = 0,
-    variant = 'row',
-    emptyLabel = 'No fixtures in this window.',
-    id = '',
+    emptyLabel = 'No matches to show.',
+    open = false,
+    lazy = false,
+    showLeague = false,
     class: className = '',
   } = $props()
+
+  const total = $derived(groups.reduce((n, g) => n + g.events.length, 0))
+  const headingId = $derived(`${id}-heading`)
 </script>
 
-<section {id} class={cn('scroll-mt-20', className)} aria-labelledby={`${id}-title`}>
-  <div class="mb-3 flex items-end justify-between gap-4">
-    <div>
-      <h2 id={`${id}-title`} class="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-        {title}
-        {#if liveCount > 0}
-          <span class="inline-flex items-center gap-1 rounded-sm bg-live-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-live">
-            <Radio class="size-2.5" />
-            {liveCount}
-          </span>
-        {/if}
-      </h2>
-      {#if subtitle}
-        <p class="mt-0.5 text-[12px] text-muted-2">{subtitle}</p>
-      {/if}
-    </div>
-  </div>
+<section class={cn('scroll-mt-32', className)} aria-labelledby={headingId}>
+  <h2 id={headingId} class="sr-only">{title}</h2>
 
-  <div class="overflow-hidden rounded-card border border-line bg-surface">
-    {#if groups.length === 0}
-      <p class="px-4 py-10 text-center text-[13px] text-muted">{emptyLabel}</p>
+  <Disclosure {id} {open} {lazy} title={title} count={total} {liveCount}>
+    {#if subtitle}
+      <p class="border-b border-line bg-surface-2/60 px-3 py-1.5 text-[0.75rem] text-muted-2 sm:px-4">
+        {subtitle}
+      </p>
+    {/if}
+
+    {#if total === 0}
+      <p class="px-4 py-8 text-center text-[0.8125rem] text-muted">{emptyLabel}</p>
     {:else}
       {#each groups as group (group.key)}
-        <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-2/60 px-4 py-1.5">
-          <span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-2">
-            {group.label}
-          </span>
-          <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-2">
-            {group.events.length} {group.events.length === 1 ? 'match' : 'matches'}
-          </span>
-        </div>
-        <div class="divide-y divide-line">
+        {#if groups.length > 1}
+          <div class="flex items-center justify-between gap-3 bg-surface-2/60 px-3 py-1.5 sm:px-4">
+            <h3 class="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-2">
+              {group.label}
+            </h3>
+            <span class="text-[0.6875rem] tabular-nums text-muted-2">
+              {group.events.length}
+            </span>
+          </div>
+        {/if}
+        <ul class="border-t border-line first:border-t-0">
           {#each group.events as event (event.id)}
-            <FixtureRow {event} {variant} />
+            <MatchRow {event} {showLeague} />
           {/each}
-        </div>
+        </ul>
       {/each}
     {/if}
-  </div>
+  </Disclosure>
 </section>

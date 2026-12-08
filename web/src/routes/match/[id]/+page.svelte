@@ -35,15 +35,15 @@
 
 {#if data.unavailable}
   <main class="shell py-10">
-    <a href="/" class="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted transition-colors hover:text-foreground">
+    <a href="/" class="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-muted transition-colors hover:text-foreground">
       <ArrowLeft class="size-3.5" />
       All scores
     </a>
-    <div class="mt-4 flex items-start gap-2.5 rounded-card border border-line bg-surface p-5">
+    <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <TriangleAlert class="mt-0.5 size-4 shrink-0 text-gold" />
       <div>
-        <h1 class="text-[15px] font-semibold text-foreground">Match detail is unavailable</h1>
-        <p class="mt-1 text-[13px] leading-relaxed text-muted">
+        <h1 class="text-[0.9375rem] font-semibold text-foreground">Match detail is unavailable</h1>
+        <p class="mt-1 text-[0.8125rem] leading-relaxed text-muted">
           The sports feed did not answer for this fixture. Refresh in a moment, or head back to the
           board to see the scores that are already cached.
         </p>
@@ -54,39 +54,44 @@
 <main class="shell py-6 sm:py-8">
   <a
     href="/"
-    class="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted transition-colors hover:text-foreground"
+    class="inline-flex min-h-10 items-center gap-1.5 rounded-md text-[0.75rem] font-medium text-muted transition-colors hover:text-foreground"
   >
-    <ArrowLeft class="size-3.5" />
+    <ArrowLeft class="size-3.5" aria-hidden="true" />
     All scores
   </a>
 
   <section class="relative mt-4 overflow-hidden rounded-card border border-line bg-surface">
     <div class="pointer-events-none absolute inset-0 blueprint opacity-60"></div>
     <div class="relative p-5 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <div class="flex items-center gap-2">
           {#if data.live}
             <LiveDot label={statusLabel} />
           {:else if data.finished}
-            <Badge class="font-mono text-[10px] uppercase tracking-[0.1em]">Full time</Badge>
+            <Badge class="font-mono text-[0.625rem] uppercase tracking-[0.1em]">Full time</Badge>
           {:else}
-            <Badge variant="accent" class="font-mono text-[10px] uppercase tracking-[0.1em]">Fixture</Badge>
+            <Badge variant="accent" class="font-mono text-[0.625rem] uppercase tracking-[0.1em]">Fixture</Badge>
           {/if}
-          <span class="text-[12px] font-medium text-muted">{event.league}</span>
+          <span class="text-[0.75rem] font-medium text-muted">{event.league}</span>
         </div>
-        <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-2">
+        <span class="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-2">
           {event.season}{event.round ? ` · Round ${event.round}` : ''}
         </span>
       </div>
 
-      <div class="mt-7 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
+      <div class="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:mt-8 sm:gap-8">
         <div class="flex flex-col items-center gap-3 text-center">
-          <TeamBadge src={event.home.badge} name={event.home.name} size="xl" class="ring-1 ring-line" />
-          <a href={`/team/${event.home.name}`} class="text-balance text-[15px] font-semibold leading-tight text-foreground sm:text-xl">
+          <TeamBadge
+            src={event.home.badge}
+            name={event.home.name}
+            size="lg"
+            class="ring-1 ring-line sm:size-16 sm:text-lg"
+          />
+          <a href={`/team/${event.home.id || event.home.name}`} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
             {event.home.name}
           </a>
           {#if homeLead && data.finished}
-            <span class="inline-flex items-center gap-1 rounded-sm bg-win/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-win">
+            <span class="inline-flex items-center gap-1 rounded-sm bg-win/15 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-win">
               <Trophy class="size-2.5" /> Winner
             </span>
           {/if}
@@ -94,34 +99,39 @@
 
         <div class="flex flex-col items-center">
           {#if hasScore}
-            <div class="flex items-baseline gap-3">
-              <span class={cn('tabular font-mono text-5xl font-semibold leading-none sm:text-7xl', homeLead ? 'text-foreground' : 'text-foreground/80')}>
+            <div class="flex items-baseline gap-1.5 sm:gap-3">
+              <span class={cn('score text-[2.5rem] font-semibold leading-none sm:text-6xl lg:text-7xl', homeLead ? 'text-foreground' : 'text-foreground/80')}>
                 {event.home.score}
               </span>
-              <span class="text-2xl font-light text-muted-2 sm:text-4xl">:</span>
-              <span class={cn('tabular font-mono text-5xl font-semibold leading-none sm:text-7xl', awayLead ? 'text-foreground' : 'text-foreground/80')}>
+              <span class="text-xl font-light text-muted-2 sm:text-4xl">:</span>
+              <span class={cn('score text-[2.5rem] font-semibold leading-none sm:text-6xl lg:text-7xl', awayLead ? 'text-foreground' : 'text-foreground/80')}>
                 {event.away.score}
               </span>
             </div>
             {#if draw}
-              <span class="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-2">Level</span>
+              <span class="mt-2 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-2">Level</span>
             {/if}
           {:else}
-            <span class="tabular font-mono text-3xl font-semibold text-foreground sm:text-4xl">{formatTime(kickoff)}</span>
-            <span class="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-2">Kick-off UTC</span>
+            <span class="score text-2xl font-semibold text-foreground sm:text-4xl">{formatTime(kickoff)}</span>
+            <span class="mt-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-2">Kick-off UTC</span>
           {/if}
           {#if data.live && data.minutes >= 0}
-            <span class="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-live">{data.minutes}' elapsed</span>
+            <span class="mt-2 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-live">{data.minutes}' elapsed</span>
           {/if}
         </div>
 
         <div class="flex flex-col items-center gap-3 text-center">
-          <TeamBadge src={event.away.badge} name={event.away.name} size="xl" class="ring-1 ring-line" />
-          <a href={`/team/${event.away.name}`} class="text-balance text-[15px] font-semibold leading-tight text-foreground sm:text-xl">
+          <TeamBadge
+            src={event.away.badge}
+            name={event.away.name}
+            size="lg"
+            class="ring-1 ring-line sm:size-16 sm:text-lg"
+          />
+          <a href={`/team/${event.away.id || event.away.name}`} class="min-w-0 text-balance text-[0.8125rem] font-semibold leading-tight text-foreground sm:text-xl">
             {event.away.name}
           </a>
           {#if awayLead && data.finished}
-            <span class="inline-flex items-center gap-1 rounded-sm bg-win/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-win">
+            <span class="inline-flex items-center gap-1 rounded-sm bg-win/15 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-win">
               <Trophy class="size-2.5" /> Winner
             </span>
           {/if}
@@ -132,7 +142,7 @@
 
   <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
     <section class="overflow-hidden rounded-card border border-line bg-surface">
-      <h2 class="border-b border-line px-4 py-3 text-[13px] font-semibold text-foreground">Match detail</h2>
+      <h2 class="border-b border-line px-4 py-3 text-[0.8125rem] font-semibold text-foreground">Match detail</h2>
       <dl class="divide-y divide-line">
         {#each [
           { term: 'Competition', value: event.league, icon: Trophy },
@@ -142,12 +152,12 @@
           { term: 'Venue', value: event.venue || 'Venue to be confirmed', icon: MapPin },
           { term: 'Status', value: event.postponed ? 'Postponed' : data.finished ? 'Full time' : data.live ? 'In play' : 'Scheduled', icon: Clock3 },
         ] as row (row.term)}
-          <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <dt class="flex items-center gap-2 text-[12px] text-muted">
-              <row.icon class="size-3.5 text-muted-2" />
+          <div class="flex items-start justify-between gap-4 px-4 py-3">
+            <dt class="flex shrink-0 items-center gap-2 text-[0.75rem] text-muted">
+              <row.icon class="size-3.5 text-muted-2" aria-hidden="true" />
               {row.term}
             </dt>
-            <dd class="text-right text-[13px] font-medium text-foreground">{row.value}</dd>
+            <dd class="min-w-0 break-words text-right text-[0.8125rem] font-medium text-foreground">{row.value}</dd>
           </div>
         {/each}
       </dl>
@@ -155,8 +165,8 @@
 
     <aside class="space-y-4">
       <div class="rounded-card border border-line bg-surface p-4">
-        <h2 class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-2">About this data</h2>
-        <p class="mt-2 text-[12px] leading-relaxed text-muted">
+        <h2 class="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">About this data</h2>
+        <p class="mt-2 text-[0.75rem] leading-relaxed text-muted">
           Scores, kick-off times and venues come from TheSportsDB. The free tier updates every few
           minutes rather than in real time, so treat the clock as a guide.
         </p>

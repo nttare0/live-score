@@ -1,59 +1,60 @@
 import { error } from '@sveltejs/kit'
-import { getSportOverview } from '#lib/server/sportsdb'
-import { splitLive, groupByDay } from '#lib/sections/group-events'
-import { SPORT_LIST, getSport } from '#lib/sports'
+import { getSportBoards, groupByCompetition } from '#lib/server/sportsdb'
+import { dayWindow, normaliseDay, longDate } from '#lib/utils'
+import { getSport } from '#lib/sports'
 
-export async function load({ params }) {
-  // Unknown route segment -> genuine 404. Known sport + upstream failure must
-  // still render the page, otherwise a flaky feed would look like a missing page.
+export async function load({ params, url }) {
   const sport = getSport(params.sport)
   if (!sport) {
-    error(404, 'This sport is not tracked yet.')
+    error(404, 'We do not cover that sport yet.')
   }
 
-  const overview = await getSportOverview(params.sport).catch(() => null)
+  const day = normaliseDay(url.searchParams.get('day'))
+  const today = new Date().toISOString().slice(0, 10)
 
-  if (!overview) {
-    return {
-      sport,
-      featured: null,
-      live: [],
-      today: [],
-      upcoming: [],
-      results: [],
-      tables: [],
-      sports: SPORT_LIST.map((s) => ({ slug: s.slug, label: s.label })),
-      updatedAt: new Date().toISOString(),
-      unavailable: true,
+  const overview = await getSportBoards(params.sport).catch(() => null)
+
+  // Every fixture and result we know about for this sport, deduped.
+  const all = []
+  const seen = new Set()
+  for (const board of overview?.boards ?? []) {
+    for (const event of [...board.upcoming, ...board.results]) {
+      if (event?.id && !seen.has(event.id)) {
+        seen.add(event.id)
+        all.push(event)
+      }
     }
   }
 
-  const { live, rest } = splitLive(overview.fixtures)
-  const now = Date.now()
+  const onDay = all.filter((e) => e.date === day)
+  const shown = new Set(onDay.map((e) => e.id))
+  const upcoming = all
+    .filter((e) => !shown.has(e.id) && new Date(e.kickoff).getTime() > Date.now())
+    .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff))
+  const recent = all
+    .filter((e) => !shown.has(e.id) && new Date(e.kickoff).getTime() <= Date.now())
+    .sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff))
 
-  const upcoming = rest.filter((e) => new Date(e.kickoff).getTime() > now)
-  const results = rest.filter((e) => new Date(e.kickoff).getTime() <= now)
+  const competitions = groupByCompetition(onDay)
 
   return {
-    sport: overview.sport,
-    featured: overview.featured,
-    live: [...overview.liveNow, ...live],
-    today: upcoming.filter((e) => e.date === todayISO()),
-    upcoming: groupByDay(upcoming).slice(0, 4),
-    results: groupByDay(results).slice(-2),
-    tables: overview.tables
-      .map((t) => ({
-        league: t.league.name,
-        season: t.season,
-        rows: t.rows.slice(0, 12),
-      }))
-      .filter((t) => t.rows.length > 0),
-    sports: SPORT_LIST.map((s) => ({ slug: s.slug, label: s.label })),
-    updatedAt: overview.updatedAt,
-    unavailable: false,
+    sport,
+    day,
+    isToday: day === today,
+    dayLabel: longDate(day),
+    days: dayWindow(3, 5),
+    competitions,
+    upcoming: groupByCompetition(upcoming),
+    recent: groupByCompetition(recent),
+    liveCount: all.filter((e) => e.date === day && e.status?.toLowerCase().includes('half')).length,
+    hasAnything: onDay.length + upcoming.length + recent.length > 0,
+    leagues: sport.leagues.map((l) => ({ id: l.id, name: l.name, country: l.country })),
+    tables: (overview?.tables ?? []).map((t) => ({
+      league: t.league.name,
+      season: t.season,
+      rows: t.rows.slice(0, 10),
+    })),
+    updatedAt: overview?.updatedAt ?? new Date().toISOString(),
+    unavailable: !overview || overview.failed,
   }
-}
-
-function todayISO() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC' }).format(new Date())
 }

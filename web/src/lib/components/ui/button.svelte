@@ -27,13 +27,13 @@
     outline: 'border border-line-strong bg-surface text-foreground hover:bg-surface-2',
     secondary: 'bg-surface-2 text-foreground hover:bg-surface-3 border border-line',
     ghost: 'text-muted hover:bg-surface-2 hover:text-foreground',
-    destructive: 'bg-live text-white hover:opacity-90',
+    destructive: 'bg-live text-[var(--color-on-live)] hover:opacity-90',
     link: 'text-accent underline-offset-4 hover:underline',
   }
 
   const sizes = {
     default: 'h-9 px-4 py-2',
-    sm: 'h-8 rounded-md px-3 text-[13px]',
+    sm: 'h-8 rounded-md px-3 text-[0.8125rem]',
     lg: 'h-10 rounded-md px-6',
     icon: 'size-9',
     'icon-sm': 'size-8 rounded-md',

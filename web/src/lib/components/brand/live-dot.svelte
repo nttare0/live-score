@@ -8,5 +8,5 @@
     <span class="absolute inset-0 rounded-full bg-live animate-live-pulse"></span>
     <span class="relative size-1.5 rounded-full bg-live"></span>
   </span>
-  <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-live">{label}</span>
+  <span class="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-live">{label}</span>
 </span>

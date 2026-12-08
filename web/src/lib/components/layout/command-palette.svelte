@@ -116,14 +116,14 @@
           autocomplete="off"
           spellcheck="false"
         />
-        <kbd class="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-muted-2">esc</kbd>
+        <kbd class="rounded border border-line px-1.5 py-0.5 font-mono text-[0.625rem] text-muted-2">esc</kbd>
       </div>
 
       <div class="max-h-[52vh] overflow-y-auto p-1.5">
         {#if results.length === 0}
-          <p class="px-3 py-8 text-center text-[13px] text-muted">No results for “{query}”.</p>
+          <p class="px-3 py-8 text-center text-[0.8125rem] text-muted">No results for “{query}”.</p>
         {:else}
-          <p class="px-2.5 pt-1.5 pb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-2">
+          <p class="px-2.5 pt-1.5 pb-1 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">
             {query ? 'Results' : 'Today'}
           </p>
           {#each results as item, index (item.kind + item.id)}
@@ -147,8 +147,8 @@
                 </span>
               {/if}
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-[13px] font-medium text-foreground">{item.title}</span>
-                <span class="block truncate text-[11px] text-muted-2">{item.subtitle}</span>
+                <span class="block truncate text-[0.8125rem] font-medium text-foreground">{item.title}</span>
+                <span class="block truncate text-[0.6875rem] text-muted-2">{item.subtitle}</span>
               </span>
               {#if cursor === index}
                 <CornerDownLeft class="size-3.5 shrink-0 text-muted-2" />

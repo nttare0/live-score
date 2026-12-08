@@ -1,53 +1,46 @@
-import { getHeadlines, getSeasonTable, getLeagueEvents, todayISO } from '#lib/server/sportsdb'
-import { SPORTS } from '#lib/sports'
-import { splitLive, groupByDay } from '#lib/sections/group-events'
+import { getDayBoard, getSeasonTable } from '#lib/server/sportsdb'
+import { SPORT_LIST, SPORTS } from '#lib/sports'
+import { dayWindow, normaliseDay, longDate } from '#lib/utils'
 
-export async function load() {
+export async function load({ url }) {
+  const day = normaliseDay(url.searchParams.get('day'))
+  const today = new Date().toISOString().slice(0, 10)
 
-  let events = []
-  try {
-    events = await getHeadlines()
-  } catch {
-    events = []
-  }
-  // An empty feed means the upstream request failed or returned nothing usable.
-  const failed = events.length === 0
+  const board = await getDayBoard(day).catch(() => null)
 
-  const { live, rest } = splitLive(events)
-  const today = todayISO()
+  const competitions = board?.competitions ?? []
+  const upcoming = board?.upcoming ?? []
+  const recent = board?.recent ?? []
 
-  const todays = rest.filter((e) => e.date === today)
-  const upcoming = rest.filter((e) => new Date(e.kickoff).getTime() > Date.now())
-  const results = rest.filter((e) => new Date(e.kickoff).getTime() <= Date.now() && !todays.includes(e))
-
+  // The table sidebar only makes sense on the football feed.
   let table = null
   try {
     const data = await getSeasonTable(SPORTS.football.primaryLeague)
-    table = {
-      league: 'Premier League',
-      ...data,
-      rows: data.rows.filter((row) => row.rank <= 12),
+    if (data.rows.length) {
+      table = { league: 'Premier League', ...data, rows: data.rows.slice(0, 6) }
     }
   } catch {
     table = null
   }
 
-  let featured = live[0] ?? todays[0] ?? upcoming[0] ?? null
-
-  const bySport = {}
-  for (const [slug, sport] of Object.entries(SPORTS)) {
-    bySport[slug] = events.filter((e) => e.sport === sport.apiSport).length
-  }
-
   return {
-    featured,
-    live,
-    today: todays,
-    upcoming: groupByDay(upcoming).slice(0, 2),
-    results: groupByDay(results).slice(-2),
+    day,
+    isToday: day === today,
+    dayLabel: longDate(day),
+    days: dayWindow(3, 5),
+    competitions,
+    upcoming,
+    recent,
+    total: board?.total ?? 0,
+    liveCount: board?.live?.length ?? 0,
+    hasAnything: competitions.length + upcoming.length + recent.length > 0,
     table,
-    bySport,
-    failed,
-    updatedAt: new Date().toISOString(),
+    bySport: SPORT_LIST.map((sport) => ({
+      slug: sport.slug,
+      label: sport.label,
+      leagues: sport.leagues.length,
+    })),
+    updatedAt: board?.updatedAt ?? new Date().toISOString(),
+    failed: !board,
   }
 }
