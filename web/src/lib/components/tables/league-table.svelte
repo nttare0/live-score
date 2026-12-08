@@ -45,10 +45,10 @@
     aria-labelledby={id}
     tabindex="0"
   >
-    <table class="w-full min-w-[44rem] border-collapse text-left">
+    <table class={cn('w-full border-collapse text-left', rankedOnPoints ? 'min-w-[44rem]' : 'min-w-[40rem]')}>
       <caption class="sr-only">
-        {leagueName} standings{#if season}, {season}{/if}. Columns: position, team, played, won, drawn, lost,
-        {rankedOnPoints ? 'goals for, goals against, goal difference, points' : 'points for, points against, difference and win percentage'} and recent form.
+        {leagueName} standings{#if season}, {season}{/if}. Columns: position, team, played, won,
+        {rankedOnPoints ? 'drawn, lost, goals for, goals against, goal difference, points' : 'lost, points for, points against, difference, win-loss record and win percentage'} and recent form.
       </caption>
       <thead>
         <tr class="border-b border-line">
@@ -56,7 +56,9 @@
           <th scope="col" class="sticky left-7 z-10 bg-surface py-2 pr-2 text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">Team</th>
           <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">P</th>
           <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">W</th>
-          <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">D</th>
+          {#if rankedOnPoints}
+            <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">D</th>
+          {/if}
           <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">L</th>
           <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">{forLabel}</th>
           <th scope="col" class="px-1.5 py-2 text-center text-[0.625rem] font-medium uppercase tracking-wide text-muted-2">{againstLabel}</th>
@@ -87,7 +89,9 @@
             </td>
             <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.played}</td>
             <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.won}</td>
-            <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.drawn}</td>
+            {#if rankedOnPoints}
+              <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.drawn}</td>
+            {/if}
             <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.lost}</td>
             <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.goalsFor ?? '—'}</td>
             <td class="tabular px-1.5 py-2 text-center text-[0.75rem] text-muted">{row.goalsAgainst ?? '—'}</td>
