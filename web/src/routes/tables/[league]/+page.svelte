@@ -53,7 +53,9 @@
           <span aria-hidden="true">·</span>
           <span class="inline-flex items-center gap-1">
             <Database class="size-3" aria-hidden="true" />
-            {data.provider === 'espn' ? 'ESPN' : 'TheSportsDB'}
+            {data.provider === 'espn' ? 'ESPN' : 'TheSportsDB'}{#if data.extraProvider}
+              <span class="text-muted-2">+ {data.extraProvider === 'thesportsdb' ? 'TheSportsDB' : data.extraProvider}</span>
+            {/if}
           </span>
         {/if}
       </p>
@@ -117,6 +119,33 @@
       {/if}
     </div>
 
+    <!-- Split tables (NBA conferences, NHL divisions, MLB leagues) -->
+    {#if data.groups.length}
+      {#each data.groups as group (group.name)}
+        <section class="mb-5" aria-labelledby="group-{group.name}">
+          <h2 id="group-{group.name}" class="mb-2 text-[0.875rem] font-semibold text-foreground">
+            {group.name}
+          </h2>
+          <div class="overflow-hidden rounded-lg border border-line bg-surface">
+            <ul class="divide-y divide-line">
+              {#each group.rows as row (row.team)}
+                <li class="flex items-center gap-2 px-3 py-2">
+                  <span class="tabular w-4 shrink-0 text-[0.6875rem] text-muted-2">{row.rank}</span>
+                  <TeamBadge src={row.badge} name={row.team} size="xs" />
+                  <span class="min-w-0 flex-1 truncate text-[0.8125rem] text-foreground">{row.team}</span>
+                  <span class="tabular shrink-0 text-[0.6875rem] text-muted-2">
+                    {row.won}–{row.lost}
+                  </span>
+                  <span class="tabular w-9 shrink-0 text-right text-[0.8125rem] font-semibold text-foreground">
+                    {row.points}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        </section>
+      {/each}
+    {:else}
     <!-- Full table -->
     <section aria-labelledby="table-heading">
       <div class="mb-2 flex items-baseline justify-between gap-2">
@@ -203,6 +232,7 @@
         </table>
       </div>
     </section>
+    {/if}
 
     <!-- Season history -->
     {#if data.history.length}

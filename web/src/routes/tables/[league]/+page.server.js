@@ -19,6 +19,8 @@ export async function load({ params }) {
     slug: slugify(league.name),
     season: table?.season ?? '',
     provider: table?.provider ?? null,
+    extraProvider: table?.extraProvider ?? null,
+    groups: table?.groups ?? [],
     rows,
     // Convenience slices the page renders as a leaders strip.
     bestAttack: [...rows].sort((a, b) => (b.goalsFor ?? 0) - (a.goalsFor ?? 0)).slice(0, 3),

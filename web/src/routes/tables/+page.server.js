@@ -14,6 +14,7 @@ export async function load() {
         season: table?.season || '',
         provider: table?.provider || null,
         top: table ? table.rows.slice(0, 5) : [],
+        groupLabel: table?.groups?.length ? table.groups[0].name : '',
         available: Boolean(table && table.rows.length),
       }
     }),

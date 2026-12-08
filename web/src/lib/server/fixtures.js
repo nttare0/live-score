@@ -170,24 +170,43 @@ export async function espnDayBoard(sportSlug, day) {
   return events
 }
 
+/**
+ * Sort order differs by sport: football and hockey by points, basketball and
+ * baseball by win percentage. Sorting by points alone would put an 0-0 team
+ * above a 20-5 one.
+ */
+function sortRows(rows, sport) {
+  const pct = (r) => (r.won + r.drawn + r.lost ? r.won / (r.won + r.drawn + r.lost) : 0)
+  const byPoints = (a, b) =>
+    b.points - a.points || (b.goalDiff ?? 0) - (a.goalDiff ?? 0) || b.won - a.won
+  const byPct = (a, b) => pct(b) - pct(a) || b.won - a.won
+  return [...rows].sort(sport === 'basketball' || sport === 'baseball' ? byPct : byPoints)
+}
+
 /** ESPN league table, including form, notes and goals for/against. */
 export async function espnStandings(sportPath, meta) {
   const url = `https://site.api.espn.com/apis/v2/sports/${sportPath}/standings`
   const data = await json(url)
 
-  const group = (data.children || [])[0] || data
-  const entries = group?.standings?.entries || []
+  /**
+   * Football leagues are one flat table; NBA, NHL and MLB publish several
+   * (conferences, divisions). Flatten them and keep the group name so the UI
+   * can label a row, then derive a rank per group when the feed omits one.
+   */
+  const groups = (data.children || []).length ? data.children : [data]
+  const entries = []
+  for (const group of groups) {
+    for (const entry of group?.standings?.entries || []) {
+      entries.push({ entry, group: group.abbreviation || group.name || '' })
+    }
+  }
 
   const stat = (entry, name) => {
     const hit = (entry.stats || []).find((s) => s.name === name)
     return hit ? hit.value : null
   }
-  const display = (entry, name) => {
-    const hit = (entry.stats || []).find((s) => s.name === name)
-    return hit ? hit.displayValue : null
-  }
-
-  const rows = entries.map((entry) => {
+  const flagged = entries.map((item) => {
+    const entry = item.entry
     const wins = stat(entry, 'wins') ?? 0
     const draws = stat(entry, 'ties') ?? 0
     const losses = stat(entry, 'losses') ?? 0
@@ -210,14 +229,33 @@ export async function espnStandings(sportPath, meta) {
       form: '',
       note: entry.note?.description || '',
       noteColor: entry.note?.color || '',
+      group: item.group,
       provider: 'espn',
     }
   })
 
+  // Fan out: some sports sort by points, others by win percentage.
+  const sorted = sortRows(flagged, meta?.sport)
+
+  // Fill in missing ranks per group, preserving provider order where present.
+  const byGroup = new Map()
+  for (const row of sorted) {
+    if (!byGroup.has(row.group)) byGroup.set(row.group, [])
+    byGroup.get(row.group).push(row)
+  }
+  for (const groupRows of byGroup.values()) {
+    groupRows.forEach((row, i) => {
+      if (!row.rank) row.rank = i + 1
+    })
+  }
+
+  const groups2 = [...byGroup.entries()].map(([name, rows]) => ({ name, rows }))
+
   return {
     league: meta?.name || data.name || '',
-    season: group?.abbreviation || group?.name || '',
-    rows: rows.sort((a, b) => a.rank - b.rank),
+    season: groups[0]?.abbreviation || groups[0]?.name || '',
+    rows: sorted,
+    groups: groups2.length > 1 ? groups2 : [],
     provider: 'espn',
   }
 }

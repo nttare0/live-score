@@ -69,7 +69,7 @@ export async function loadTable(league, season) {
       const data = await espnStandings(league.espn, league)
       return data.rows.length ? data : []
     },
-    async function thesportsdb() {
+    async function theSportsDb() {
       if (season) {
         const rows = await getLeagueTable(league.id, season)
         return rows.length ? { league: league.name, season, rows, provider: 'thesportsdb' } : []
@@ -108,7 +108,9 @@ export async function loadTable(league, season) {
     espnPath: league.espn,
     season: result.value.season || season || '',
     rows,
+    groups: result.value.groups || [],
     provider: result.value.provider || result.provider,
+    extraProvider: rows.some((r) => r.form) ? 'thesportsdb' : null,
     errors: result.errors,
   }
 }
@@ -204,7 +206,7 @@ export async function loadDayFeed({ sport = null, day }) {
       const groups = await Promise.allSettled(sports.map((s) => espnDayBoard(s, day)))
       return groups.flatMap((g) => (g.status === 'fulfilled' ? g.value : []))
     },
-    async function thesportsdb() {
+    async function theSportsDb() {
       // Each upstream is optional: a failure here must not abandon the chain.
       const events = await getDayEvents(day).catch(() => [])
       const onDay = events.filter((e) => e.date === day)
