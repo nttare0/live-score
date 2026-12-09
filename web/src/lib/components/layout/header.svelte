@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import { SPORT_LIST } from '#lib/sports'
   import { cn } from '#lib/utils'
-  import { Search, Table2 } from '@lucide/svelte'
+  import { Search, Table2, Play } from '@lucide/svelte'
   import Logo from '#components/brand/logo.svelte'
   import SportIcon from '#components/brand/sport-icon.svelte'
   import ThemeToggle from './theme-toggle.svelte'
@@ -35,6 +35,15 @@
       </a>
 
       <div class="ml-auto flex items-center gap-1.5">
+        <a
+          href="/highlights"
+          class="flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+          aria-current={isActive('/highlights') ? 'page' : undefined}
+        >
+          <Play class="size-4" aria-hidden="true" />
+          <span class="hidden sm:inline">Highlights</span>
+        </a>
+
         <a
           href="/tables"
           class="flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-foreground"

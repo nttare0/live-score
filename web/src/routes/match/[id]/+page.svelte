@@ -174,6 +174,23 @@
 
   <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
     <div class="min-w-0 space-y-6">
+    {#if data.video || event.video}
+      <section aria-labelledby="highlights-heading">
+        <div class="mb-2 flex items-baseline justify-between gap-3">
+          <h2 id="highlights-heading" class="text-[0.8125rem] font-semibold text-foreground">
+            Highlights
+          </h2>
+          <span class="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-2">
+            {event.home.short} · {event.away.short}
+          </span>
+        </div>
+        <HighlightPlayer
+          url={data.video || event.video}
+          title="{event.home.name} vs {event.away.name} highlights"
+        />
+      </section>
+    {/if}
+
     <section class="overflow-hidden rounded-card border border-line bg-surface">
       <h2 class="border-b border-line px-4 py-3 text-[0.8125rem] font-semibold text-foreground">Match detail</h2>
       <dl class="divide-y divide-line">
@@ -224,14 +241,6 @@
           a guide.
         </p>
       </div>
-      {#if event.video}
-        <div>
-          <h2 class="mb-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">
-            Highlights
-          </h2>
-          <HighlightPlayer url={event.video} title="{event.home.name} vs {event.away.name} highlights" />
-        </div>
-      {/if}
     </aside>
   </div>
 </main>

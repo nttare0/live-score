@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit'
-import { getEvent, findEventInFeeds } from '#lib/server/sportsdb'
+import { getEvent, findEventInFeeds, withHighlight } from '#lib/server/sportsdb'
 import { espnEventById, espnEventOnDay, espnDayBoard } from '#lib/server/fixtures'
 
 /**
@@ -83,9 +83,16 @@ export async function load({ params, url }) {
   // cached fallback when a single-event lookup is rate limited.
   let event = await getEvent(id).catch(() => null)
   if (!event) event = await findEventInFeeds(id).catch(() => null)
+  // A match page is where a reader expects the highlights most. Feeds carry
+  // `strVideo` inconsistently, so a match still without one is checked against
+  // its day's highlights list.
+  if (event && !event.video) event = await withHighlight(event)
+  // Surface the video on the returned object explicitly, so the page never has
+  // to guess which shape carried it.
+  const video = event?.video || ''
   // The id is well-formed but the feed did not answer: render the page with a
   // notice instead of pretending the match does not exist.
   if (!event) return empty()
 
-  return decorate(event)
+  return { ...decorate(event), video }
 }

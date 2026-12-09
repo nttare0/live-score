@@ -13,7 +13,8 @@
 const ALLOWED_HOSTS = new Set(['a.espncdn.com', 'r2.thesportsdb.com'])
 
 // TheSportsDB appends a size segment after the file name (/abc.png/medium), so
-// look for the extension anywhere in the path, not just at the end.
+// look for the extension anywhere in the path, not just at the end. It also
+// serves event thumbnails from the same host, which the highlights cards use.
 const ALLOWED_EXTENSIONS = /\.(png|jpe?g|webp|svg|gif)(\/|$)/i
 
 const MAX_BYTES = 400_000

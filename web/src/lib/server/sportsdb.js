@@ -596,3 +596,101 @@ function splitLiveEvents(events) {
   }
   return { live, rest }
 }
+
+/**
+ * Match highlights for a day.
+ *
+ * TheSportsDB publishes a per-day list of events that have a video attached —
+ * `eventshighlights.php?d=YYYY-MM-DD` — which is the only highlight source
+ * either provider offers as a list. The free tier returns a handful of events
+ * per day across all sports (often none for the big football leagues and
+ * usually some every few days), so the page must say plainly when the day has
+ * nothing rather than look broken.
+ *
+ * Rows are normalised to the same `{ id, league, sport, home, away, video,
+ * thumb, date }` shape the rest of the app uses, so a row can link straight to
+ * `/match/<idEvent>`.
+ */
+export async function getHighlights(day) {
+  const clean = /^\d{4}-\d{2}-\d{2}$/.test(String(day || '')) ? day : null
+  if (!clean) return { day: '', items: [], error: 'Give the date as YYYY-MM-DD.' }
+
+  const data = await cached(`highlights:${clean}`, TTL.results, () =>
+    get('eventshighlights.php', { d: clean }),
+  ).catch(() => null)
+
+  if (!data) return { day: clean, items: [], error: 'The highlights feed did not respond.' }
+
+  // A day with no videos answers with `{"tvhighlights": null}` (or the field
+  // is missing), which is a normal empty day, not a failure.
+  const rows = Array.isArray(data.tvhighlights) ? data.tvhighlights : []
+
+  const items = rows
+    .map((raw) => {
+      if (!raw?.strVideo) return null
+      const [home, away] = String(raw.strEvent || '').split(/\s+vs\s+/i)
+      return {
+        id: raw.idEvent ? String(raw.idEvent) : '',
+        event: raw.strEvent || '',
+        home: home || '',
+        away: away || '',
+        league: raw.strLeague || '',
+        leagueId: raw.idLeague ? String(raw.idLeague) : '',
+        sport: raw.strSport || '',
+        season: raw.strSeason || '',
+        video: raw.strVideo,
+        thumb: raw.strThumb || raw.strPoster || null,
+        date: clean,
+      }
+    })
+    .filter((row) => row && row.id)
+
+  return { day: clean, items, error: null }
+}
+
+/**
+ * The most recent day, on or before `day`, that has highlights.
+ *
+ * The per-day feed is sparse — a big league match can be followed by days with
+ * nothing — so a "Highlights" page that only ever showed today would usually
+ * be empty. This walks back a few days and returns the first non-empty list,
+ * with the day it came from, so the page can say which day it is showing.
+ * Cached per starting day, so the walk happens at most once per TTL.
+ */
+export async function getRecentHighlights(day, lookBackDays = 6) {
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(String(day || '')) ? day : new Date().toISOString().slice(0, 10)
+
+  const first = await getHighlights(start)
+  if (first.items.length || first.error) return first
+
+  const tried = []
+  for (let i = 1; i <= lookBackDays; i += 1) {
+    const d = new Date(`${start}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() - i)
+    const back = await getHighlights(d.toISOString().slice(0, 10))
+    tried.push(back.day)
+    if (back.items.length) return { ...back, askedFor: start, walkedBack: tried }
+  }
+
+  return { ...first, askedFor: start, walkedBack: tried }
+}
+
+/**
+ * Fills in a highlight video for an event that arrived without one.
+ *
+ * League and team feeds carry `strVideo` inconsistently, but the per-day
+ * highlights list always names the events that have a video. Given an event
+ * with a date, this returns the event with `video` set when the day's list
+ * includes it, and the event unchanged otherwise. The day list is cached, so
+ * this costs at most one extra request per day.
+ */
+export async function withHighlight(event) {
+  if (!event || event.video) return event
+  const day = event.date || String(event.kickoff || '').slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return event
+
+  const { items } = await getHighlights(day).catch(() => ({ items: [] }))
+  const hit = items.find((item) => String(item.id) === String(event.id))
+  if (!hit?.video) return event
+  return { ...event, video: hit.video, thumb: event.thumb || hit.thumb }
+}
