@@ -724,11 +724,26 @@ export async function getWeekHighlights(startIso) {
     days.push(d.toISOString().slice(0, 10))
   }
 
-  const results = await Promise.all(days.map((day) => getHighlights(day)))
+  // Seven requests at once can lose a cold-start race on a serverless instance
+  // (the whole burst comes back empty even though the feed is fine), so a week
+  // is read in pairs and a day that failed is retried once before being given
+  // up on. The per-day cache means the retry is free when the first call won.
+  const results = []
+  for (let i = 0; i < days.length; i += 2) {
+    const pair = days.slice(i, i + 2)
+    results.push(...(await Promise.all(pair.map((day) => getHighlights(day)))))
+  }
+
+  const retried = await Promise.all(
+    results.map((result) => (result.error ? getHighlights(result.day) : result)),
+  )
+  retried.forEach((result, i) => {
+    results[i] = result
+  })
 
   const groups = results
-    .map((result, i) => ({
-      day: days[i],
+    .map((result) => ({
+      day: result.day,
       // Newest day first: a reader looking at a week wants the latest videos first.
       items: result.items,
       error: result.error,
