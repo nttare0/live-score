@@ -694,3 +694,54 @@ export async function withHighlight(event) {
   if (!hit?.video) return event
   return { ...event, video: hit.video, thumb: event.thumb || hit.thumb }
 }
+
+/** The Monday that starts the ISO week containing `iso`, as `YYYY-MM-DD`. */
+export function startOfWeek(iso) {
+  const d = new Date(`${iso}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return iso
+  // getUTCDay: 0 is Sunday, so Sunday belongs to the week that began six days ago.
+  const back = (d.getUTCDay() + 6) % 7
+  d.setUTCDate(d.getUTCDate() - back)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * Highlights for a whole week (Monday to Sunday), grouped by day.
+ *
+ * The per-day list is one request each, so a week is seven requests. They run in
+ * parallel, and each day is cached on its own, so a second view of the same week
+ * costs nothing and a partial failure still shows the days that answered.
+ */
+export async function getWeekHighlights(startIso) {
+  const start = startOfWeek(startIso)
+  const days = []
+  for (let i = 0; i < 7; i += 1) {
+    const d = new Date(`${start}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + i)
+    days.push(d.toISOString().slice(0, 10))
+  }
+
+  const results = await Promise.all(days.map((day) => getHighlights(day)))
+
+  const groups = results
+    .map((result, i) => ({
+      day: days[i],
+      // Newest day first: a reader looking at a week wants the latest videos first.
+      items: result.items,
+      error: result.error,
+    }))
+    .filter((group) => group.items.length)
+    .reverse()
+
+  const failed = results.filter((r) => r.error).length
+
+  return {
+    start,
+    end: days[6],
+    days,
+    groups,
+    total: groups.reduce((n, g) => n + g.items.length, 0),
+    // Only report an outage when every day failed; a sparse week is normal.
+    error: failed === 7 ? 'The highlights feed did not respond.' : null,
+  }
+}
