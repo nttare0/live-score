@@ -2,6 +2,7 @@
   import TeamBadge from '#components/brand/team-badge.svelte'
   import MatchBoard from '#components/match/match-board.svelte'
   import { ArrowLeft, MapPin, Users, CalendarDays } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
 
   let { data } = $props()
 
@@ -11,6 +12,10 @@
 <svelte:head>
   <title>{team.name} — fixtures, results & profile | LiveScore</title>
   <meta name="description" content={`${team.name}: upcoming fixtures, recent results and club profile.`} />
+  <SocialMeta
+    title={`${team.name} — fixtures, results & profile`}
+    description={`${team.name}: upcoming fixtures, recent results and club profile.`}
+  />
 </svelte:head>
 
 <main class="shell py-6 sm:py-8">

@@ -5,6 +5,7 @@
   import Badge from '#components/ui/badge.svelte'
   import HighlightPlayer from '#components/match/highlight-player.svelte'
   import { ArrowLeft, MapPin, CalendarClock, Trophy, Clock3, Flag, TriangleAlert } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
 
   let { data } = $props()
 
@@ -62,6 +63,14 @@
   <title>{data.unavailable ? 'Match centre' : `${event.home.name} vs ${event.away.name}`} — LiveScore</title>
   {#if !data.unavailable}
     <meta name="description" content={`${event.league} · ${event.home.name} v ${event.away.name}. Score, kick-off time and venue.`} />
+  {/if}
+  {#if data.unavailable}
+    <SocialMeta title="Match centre" description="This match could not be loaded right now." />
+  {:else}
+    <SocialMeta
+      title={`${event.home.name} vs ${event.away.name}`}
+      description={`${event.league} · ${event.home.name} v ${event.away.name}. Score, kick-off time and venue.`}
+    />
   {/if}
 </svelte:head>
 

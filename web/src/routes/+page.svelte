@@ -4,16 +4,23 @@
   import StandingsTable from '#components/match/standings-table.svelte'
   import SportIcon from '#components/brand/sport-icon.svelte'
   import { TriangleAlert, ArrowRight, Radio } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
+
+  const DESCRIPTION =
+    'Football, basketball, tennis, cricket, baseball and hockey scores, fixtures and tables, from open sports data.'
 
   let { data } = $props()
+
+  let title = $derived(data.isToday ? 'Live scores & fixtures' : `${data.dayLabel} scores`)
 </script>
 
 <svelte:head>
-  <title>{data.isToday ? 'Live scores & fixtures' : `${data.dayLabel} scores`} — LiveScore</title>
+  <title>{title} — LiveScore</title>
   <meta
     name="description"
     content="Football, basketball, tennis, cricket, baseball and hockey scores, fixtures and tables, from open sports data."
   />
+  <SocialMeta {title} description={DESCRIPTION} />
 </svelte:head>
 
 <main class="shell py-4 sm:py-6">

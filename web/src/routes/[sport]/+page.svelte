@@ -3,6 +3,7 @@
   import FeedSection from '#components/match/feed-section.svelte'
   import StandingsTable from '#components/match/standings-table.svelte'
   import { TriangleAlert, Radio } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
 
   /**
    * A sport's scores feed: same date rail, same competition-grouped rows, same
@@ -19,6 +20,8 @@
     name="description"
     content={`${data.sport.label}: ${data.sport.blurb}. Real fixtures, results and league tables from open sports data.`}
   />
+  <SocialMeta title={`${data.sport.label} scores, fixtures and results`}
+    description={`${data.sport.label}: ${data.sport.blurb}. Real fixtures, results and league tables from open sports data.`} />
 </svelte:head>
 
 <main class="shell py-4 sm:py-6">

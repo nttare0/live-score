@@ -4,6 +4,7 @@
   import TeamBadge from '#components/brand/team-badge.svelte'
   import { cn } from '#lib/utils'
   import { TriangleAlert, Radio, ExternalLink, ChevronLeft, ChevronRight } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
 
   /**
    * Highlights feed, in two spans:
@@ -114,6 +115,7 @@
     name="description"
     content="Video highlights of recent matches across football, basketball, hockey and more, by day or by the week."
   />
+  <SocialMeta title={`Match highlights`} description={`Video highlights of recent matches across football, basketball, hockey and more, by day or by the week.`} />
 </svelte:head>
 
 <main class="shell py-4 sm:py-6">
