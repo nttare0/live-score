@@ -628,12 +628,15 @@ export async function getHighlights(day) {
   const items = rows
     .map((raw) => {
       if (!raw?.strVideo) return null
+      // Not every event is a two-team fixture: wrestling, motorsport and golf
+      // come through as a single title with no "vs", and must not be split.
       const [home, away] = String(raw.strEvent || '').split(/\s+vs\s+/i)
+      const twoSided = Boolean(home && away)
       return {
         id: raw.idEvent ? String(raw.idEvent) : '',
         event: raw.strEvent || '',
-        home: home || '',
-        away: away || '',
+        home: twoSided ? home : '',
+        away: twoSided ? away : '',
         league: raw.strLeague || '',
         leagueId: raw.idLeague ? String(raw.idLeague) : '',
         sport: raw.strSport || '',

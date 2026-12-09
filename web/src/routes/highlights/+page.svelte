@@ -41,7 +41,7 @@
     </div>
 
     <div class="px-3 py-3">
-      {#if item.home || item.away}
+      {#if item.home && item.away}
         <div class="mb-3 flex items-center gap-2">
           <span class="flex min-w-0 flex-1 items-center gap-2">
             <TeamBadge name={item.home} size="xs" />
