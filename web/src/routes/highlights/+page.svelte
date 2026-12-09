@@ -191,6 +191,13 @@
     {/if}
   </div>
 
+  {#if data.partial}
+    <p class="mb-4 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-muted">
+      {data.partial} {data.partial === 1 ? 'day' : 'days'} of this week could not be loaded because
+      the feed was busy. Everything that did load is below.
+    </p>
+  {/if}
+
   {#if data.isOlderDay}
     <p class="mb-4 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-muted">
       Nothing was published for {data.askedForLabel}, so these are the most recent highlights we

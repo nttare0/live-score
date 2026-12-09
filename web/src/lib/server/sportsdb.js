@@ -615,11 +615,33 @@ export async function getHighlights(day) {
   const clean = /^\d{4}-\d{2}-\d{2}$/.test(String(day || '')) ? day : null
   if (!clean) return { day: '', items: [], error: 'Give the date as YYYY-MM-DD.' }
 
-  const data = await cached(`highlights:${clean}`, TTL.results, () =>
+  let data = await cached(`highlights:${clean}`, TTL.results, () =>
     get('eventshighlights.php', { d: clean }),
   ).catch(() => null)
 
-  if (!data) return { day: clean, items: [], error: 'The highlights feed did not respond.' }
+  /**
+   * TheSportsDB's free tier allows 30 requests a minute, shared by everyone using
+   * the public key, so a burst can come back HTTP 429. A day that was throttled
+   * is no use to the reader but is not broken either, so it is retried once after
+   * a short pause before being reported as unreachable. The per-day cache means
+   * the whole week costs nothing on a second view.
+   */
+  if (!data) {
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    data = await cached(`highlights:${clean}:retry`, TTL.results, () =>
+      get('eventshighlights.php', { d: clean }),
+    ).catch(() => null)
+  }
+
+  if (!data) {
+    return {
+      day: clean,
+      items: [],
+      // `throttled` lets the page say "the feed is busy" instead of "broken".
+      throttled: true,
+      error: 'The highlights feed did not respond.',
+    }
+  }
 
   // A day with no videos answers with `{"tvhighlights": null}` (or the field
   // is missing), which is a normal empty day, not a failure.
@@ -759,7 +781,13 @@ export async function getWeekHighlights(startIso) {
     days,
     groups,
     total: groups.reduce((n, g) => n + g.items.length, 0),
-    // Only report an outage when every day failed; a sparse week is normal.
-    error: failed === 7 ? 'The highlights feed did not respond.' : null,
+    /**
+     * A week that answered for some days is shown as it is — a sparse week is
+     * normal, and one busy day must not hide the six that worked. Only a week
+     * where nothing answered is reported, and it says the feed is busy rather
+     * than broken, because that is what a rate limit is.
+     */
+    error: failed === 7 ? 'The highlights feed is busy right now. Try again in a minute.' : null,
+    partial: failed > 0 && failed < 7 ? 7 - failed : 0,
   }
 }
