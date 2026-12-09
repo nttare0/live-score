@@ -5,6 +5,7 @@
   import CommandPalette from '#components/layout/command-palette.svelte'
   import { page } from '$app/state'
   import { canonicalFor } from '#lib/site'
+  import { registerServiceWorker } from '#lib/pwa'
 
   let { children, data } = $props()
 
@@ -17,6 +18,10 @@
   let canonical = $derived(canonicalFor(page.url))
 
   let paletteOpen = $state(false)
+
+  $effect(() => {
+    registerServiceWorker()
+  })
 
   function onKeydown(event) {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -31,7 +36,18 @@
        description; everything that is the same sitewide is set once here. -->
   <link rel="canonical" href={canonical} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
+  <!-- Installing the app: the manifest supplies the name, icons, colours and
+       shortcuts; these tags are what iOS reads, since it ignores much of the
+       manifest when adding to the home screen. -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="application-name" content="LiveScore" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LiveScore" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </svelte:head>
 
 <svelte:window on:keydown={onKeydown} />

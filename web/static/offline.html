@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#16181d" />
+    <meta name="robots" content="noindex" />
+    <title>Offline — LiveScore</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <!--
+      A standalone page with no build step and no shared components, so it can be
+      cached as a single file and still render when the network is gone. It uses
+      the same palette as the app but its own small stylesheet, so it never
+      depends on the bundled CSS being in the cache.
+    -->
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #16181d;
+        --surface: #1d2026;
+        --line: #2f3540;
+        --ink: #f4f5f7;
+        --muted: #b6bcc7;
+        --accent: #8fb4ff;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+          --page: #f7f8fa;
+          --surface: #ffffff;
+          --line: #dfe3ea;
+          --ink: #14161b;
+          --muted: #55606f;
+          --accent: #2f5fd0;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: var(--page);
+        color: var(--ink);
+        font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+      }
+      main { max-width: 26rem; }
+      .mark {
+        width: 3.5rem;
+        height: 3.5rem;
+        margin: 0 auto 1.5rem;
+        border-radius: 0.875rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+      }
+      .dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 999px;
+        background: #ef4444;
+      }
+      h1 { margin: 0; font-size: 1.375rem; letter-spacing: -0.02em; }
+      p { margin: 0.625rem 0 0; color: var(--muted); font-size: 0.9375rem; }
+      .actions { margin-top: 1.5rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        text-decoration: none;
+        color: var(--page);
+        background: var(--ink);
+      }
+      a.secondary {
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true"><span class="dot"></span></div>
+      <h1>You are offline</h1>
+      <p>
+        Live scores need a connection. Anything already on the page stays readable, and the app will
+        pick up again as soon as you are back online.
+      </p>
+      <div class="actions">
+        <a href="/" id="retry">Try again</a>
+        <a class="secondary" href="/tables">League tables</a>
+      </div>
+    </main>
+    <script>
+      // Reload when the connection returns, so the reader does not have to retry by hand.
+      window.addEventListener('online', function () {
+        window.location.reload()
+      })
+    </script>
+  </body>
+</html>

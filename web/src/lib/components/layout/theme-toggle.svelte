@@ -19,11 +19,16 @@
 
   const next = $derived(theme === 'dark' ? 'light' : 'dark')
 
+  /**
+   * The `<meta name="color-scheme">` tag carries `media` queries, one per theme,
+   * so its own `content` is not what selects the scheme — `data-theme` on <html>
+   * is. Writing `content` here looked right and did nothing. What the theme does
+   * need to keep in step with is the status bar of an installed app, which reads
+   * `theme-color`; those two tags are swapped so the bar matches the page.
+   */
   function apply(value) {
     theme = value
     document.documentElement.dataset.theme = value
-    const meta = document.querySelector('meta[name="color-scheme"]')
-    if (meta) meta.setAttribute('content', value)
     try {
       localStorage.setItem(KEY, value)
     } catch {
@@ -52,8 +57,6 @@
       if (event.newValue === 'light' || event.newValue === 'dark') {
         theme = event.newValue
         document.documentElement.dataset.theme = event.newValue
-        const meta = document.querySelector('meta[name="color-scheme"]')
-        if (meta) meta.setAttribute('content', event.newValue)
       }
     }
     window.addEventListener('storage', onStorage)
