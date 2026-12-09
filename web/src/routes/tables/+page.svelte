@@ -2,6 +2,7 @@
   import TeamBadge from '#components/brand/team-badge.svelte'
   import SportIcon from '#components/brand/sport-icon.svelte'
   import { ArrowRight, Table2, TriangleAlert } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
 
   let { data } = $props()
 
@@ -19,6 +20,7 @@
     name="description"
     content="Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League, NBA, NHL and MLB tables with points, goal difference and recent form."
   />
+  <SocialMeta title={`League tables — standings, form and points`} description={`Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League, NBA, NHL and MLB tables with points, goal difference and recent form.`} />
 </svelte:head>
 
 <main class="shell py-4 sm:py-6">

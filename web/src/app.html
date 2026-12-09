@@ -18,8 +18,10 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#1b1d23" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
-    <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.svg" />
+    <!--
+      The icon links live in `+layout.svelte` with the canonical link, so every
+      page — including preview deployments — points at the same absolute file.
+    -->
     %sveltekit.head%
     <script>
       /*

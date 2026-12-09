@@ -1,6 +1,7 @@
 <script>
   import { page } from '$app/state'
   import { ArrowLeft, TriangleAlert } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
 
   const isMissing = $derived(page.status === 404)
 </script>
@@ -8,6 +9,7 @@
 <svelte:head>
   <title>{page.status} — {isMissing ? 'Page not found' : 'Something went wrong'} | LiveScore</title>
   <meta name="robots" content="noindex" />
+  <SocialMeta title={`${page.status} — ${isMissing ? 'Page not found' : 'Something went wrong'}`} description="That page could not be found. Head back to live scores, fixtures and tables." />
 </svelte:head>
 
 <main class="shell flex min-h-[60vh] flex-col justify-center py-12">

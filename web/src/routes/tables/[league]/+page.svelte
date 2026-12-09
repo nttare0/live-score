@@ -2,6 +2,7 @@
   import TeamBadge from '#components/brand/team-badge.svelte'
   import LeagueTable from '#components/tables/league-table.svelte'
   import { ArrowLeft, TriangleAlert, Database } from '@lucide/svelte'
+  import SocialMeta from '#components/layout/social-meta.svelte'
 
   let { data } = $props()
 
@@ -23,6 +24,10 @@
   <meta
     name="description"
     content="{data.league.name} standings: position, played, won, drawn, lost, scoring, points, recent form and the last five seasons."
+  />
+  <SocialMeta
+    title={`${data.league.name} table${data.season ? ` ${data.season}` : ''}`}
+    description={`${data.league.name} standings: position, played, won, drawn, lost, scoring, points, recent form and the last five seasons.`}
   />
 </svelte:head>
 

@@ -3,8 +3,18 @@
   import Header from '#components/layout/header.svelte'
   import Footer from '#components/layout/footer.svelte'
   import CommandPalette from '#components/layout/command-palette.svelte'
+  import { page } from '$app/state'
+  import { canonicalFor } from '#lib/site'
 
   let { children, data } = $props()
+
+  /**
+   * The canonical URL is the full `pathname` plus the query string, because on
+   * this site the query string *is* the page: `/?day=…` is a different day and
+   * `/highlights?week=…` is a different view. It is scoped to the canonical
+   * origin so preview deployments do not compete with the real site in search.
+   */
+  let canonical = $derived(canonicalFor(page.url))
 
   let paletteOpen = $state(false)
 
@@ -15,6 +25,14 @@
     }
   }
 </script>
+
+<svelte:head>
+  <!-- Canonical and the icon set. Each page sets its own <title> and
+       description; everything that is the same sitewide is set once here. -->
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+</svelte:head>
 
 <svelte:window on:keydown={onKeydown} />
 
