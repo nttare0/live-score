@@ -217,6 +217,23 @@
     text-wrap: pretty;
   }
 
+  /*
+   * Installed as an app there is no browser chrome to keep clear of, so the
+   * page runs to the edges and the insets are the only thing to respect: the
+   * status bar at the top and the home indicator at the bottom. In a browser tab
+   * both resolve to 0 and nothing changes. `viewport-fit=cover` in app.html is
+   * what makes these values non-zero on a notched phone.
+   */
+  body {
+    padding-block-start: env(safe-area-inset-top, 0px);
+  }
+
+  @media all and (display-mode: standalone) {
+    body {
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+    }
+  }
+
   h1,
   h2,
   h3 {
