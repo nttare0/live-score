@@ -18,7 +18,17 @@
    * the one designed to read on a dark background. When we are in the dark
    * theme and that variant exists, it is used.
    */
-  let { src = '', name = '', size = 'md', class: className = '', label = '', priority = 'auto' } = $props()
+  let {
+    // A crest is optional in both providers: ESPN omits `logo` on some teams and
+    // TheSportsDB returns an empty string. Defaulting the prop only covers a
+    // caller that passes nothing, so the value is normalised here as well.
+    src = '',
+    name = '',
+    size = 'md',
+    class: className = '',
+    label = '',
+    priority = 'auto',
+  } = $props()
 
   const sizes = {
     xs: 'size-5 text-[0.5rem]',
@@ -33,15 +43,19 @@
   let loaded = $state(false)
   let theme = $state('dark')
 
+  // A missing crest arrives as null/undefined, not as ''. Reading a string
+  // method off it would throw and take the whole page down with a 500.
+  const href = $derived(typeof src === 'string' ? src.trim() : '')
+
   /** ESPN crest URLs gain a `500-dark` sibling; other hosts have none. */
   const darkSrc = $derived(
-    src.includes('a.espncdn.com') ? src.replace('/500/', '/500-dark/') : null,
+    href.includes('a.espncdn.com') ? href.replace('/500/', '/500-dark/') : null,
   )
 
-  const chosen = $derived(theme === 'dark' && darkSrc ? darkSrc : src)
+  const chosen = $derived(theme === 'dark' && darkSrc ? darkSrc : href)
   const proxied = $derived(chosen ? `/api/crest?u=${encodeURIComponent(chosen)}` : '')
 
-  const monogram = $derived(initials(name))
+  const monogram = $derived(initials(typeof name === 'string' ? name : ''))
 
   $effect(() => {
     // Read the theme off the root element, which the pre-paint script sets.

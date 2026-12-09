@@ -108,6 +108,18 @@ function espnEvent(raw, meta) {
     return Number.isFinite(n) ? n : null
   }
   const links = competition?.links || []
+  /**
+   * The scoreboard sends `team.logo`, but the schedule endpoint only sends the
+   * `team.logos[]` list, so a team page used to render every fixture without a
+   * crest. Prefer the default entry of the list, then the scalar.
+   */
+  const logoOf = (side) => {
+    const logos = side?.team?.logos
+    const preferred = Array.isArray(logos)
+      ? (logos.find((l) => l?.rel?.includes('default')) || logos[0])
+      : null
+    return side?.team?.logo || preferred?.href || null
+  }
   const video = links.find((l) => /highlight/i.test(l.text || l.href || ''))?.href || ''
 
   return {
@@ -126,7 +138,7 @@ function espnEvent(raw, meta) {
       path: meta.path,
       name: home.team.displayName,
       short: home.team.abbreviation || home.team.displayName,
-      badge: home.team.logo || null,
+      badge: logoOf(home),
       score: scoreOf(home),
     },
     away: {
@@ -134,7 +146,7 @@ function espnEvent(raw, meta) {
       path: meta.path,
       name: away.team.displayName,
       short: away.team.abbreviation || away.team.displayName,
-      badge: away.team.logo || null,
+      badge: logoOf(away),
       score: scoreOf(away),
     },
     kickoff: raw.date || competition?.date || '',

@@ -75,7 +75,9 @@ export async function load({ params }) {
     error(404, 'That team was not found in the sports data source.')
   }
 
-  const { next, recent } = await getTeamFixtures(team.id)
+  // A team page is a read of two remote feeds; if they both fail we still show
+  // the profile with its empty states rather than a 500.
+  const { next, recent } = await getTeamFixtures(team.id).catch(() => ({ next: [], recent: [] }))
   const { live, rest } = splitLive([...next, ...recent])
   const upcoming = rest.filter((e) => new Date(e.kickoff).getTime() > Date.now())
   const results = rest.filter((e) => new Date(e.kickoff).getTime() <= Date.now())
