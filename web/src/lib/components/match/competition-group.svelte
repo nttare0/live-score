@@ -17,8 +17,10 @@
 <section class="border-b border-line last:border-0">
   <div class="flex items-center gap-2 bg-surface-2/70 px-3 py-1.5 sm:px-4">
     {#if badge}
+      <!-- Through our own origin, like every other crest: a hotlinked league
+           badge is the same blocked-request problem, just smaller. -->
       <img
-        src={badge}
+        src={badge.startsWith('http') ? `/api/crest?u=${encodeURIComponent(badge)}` : badge}
         alt=""
         width="16"
         height="16"
