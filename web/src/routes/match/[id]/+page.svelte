@@ -224,12 +224,15 @@
           a guide.
         </p>
       </div>
-      {#if event.video}
+      {#if data.video || event.video}
         <div>
           <h2 class="mb-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-2">
             Highlights
           </h2>
-          <HighlightPlayer url={event.video} title="{event.home.name} vs {event.away.name} highlights" />
+          <HighlightPlayer
+            url={data.video || event.video}
+            title="{event.home.name} vs {event.away.name} highlights"
+          />
         </div>
       {/if}
     </aside>
