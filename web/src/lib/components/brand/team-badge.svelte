@@ -2,23 +2,23 @@
   import { initials, cn } from '#lib/utils'
 
   /**
-   * Team crest with a deterministic monogram fallback so a missing image never
-   * leaves a broken icon in a score board.
+   * Team crest.
    *
-   * Images always carry intrinsic `width`/`height` and an explicit aspect ratio
-   * so the row cannot shift while a crest loads. `priority="high"` is reserved
-   * for the one crest pair in the featured match (the LCP candidate); everything
-   * else stays lazy and low-priority, per Modern Web Guidance's
-   * "optimize-image-priority" guide.
+   * Two things here are deliberate:
+   *
+   * 1. The monogram is always drawn underneath, and the image is layered on top
+   *    only once it has actually decoded. A crest that is blocked, blocked by an
+   *    ad filter, throttled or 404s therefore leaves a readable badge instead of
+   *    an empty circle, and the row never reflows when the image lands.
+   * 2. The image is requested through `/api/crest` rather than hotlinked, so the
+   *    request goes to our own origin. Hotlinked crests were failing in the
+   *    reader's browser while the server could fetch them fine.
+   *
+   * ESPN also publishes a `.../500-dark/...` variant of every crest, which is
+   * the one designed to read on a dark background. When we are in the dark
+   * theme and that variant exists, it is used.
    */
-  let {
-    src = '',
-    name = '',
-    size = 'md',
-    class: className = '',
-    label = '',
-    priority = 'auto',
-  } = $props()
+  let { src = '', name = '', size = 'md', class: className = '', label = '', priority = 'auto' } = $props()
 
   const sizes = {
     xs: 'size-5 text-[0.5rem]',
@@ -30,34 +30,60 @@
 
   const pixels = { xs: 20, sm: 24, md: 32, lg: 40, xl: 64 }
 
-  let failed = $state(false)
-  const showImage = $derived(Boolean(src) && !failed)
+  let loaded = $state(false)
+  let theme = $state('dark')
+
+  /** ESPN crest URLs gain a `500-dark` sibling; other hosts have none. */
+  const darkSrc = $derived(
+    src.includes('a.espncdn.com') ? src.replace('/500/', '/500-dark/') : null,
+  )
+
+  const chosen = $derived(theme === 'dark' && darkSrc ? darkSrc : src)
+  const proxied = $derived(chosen ? `/api/crest?u=${encodeURIComponent(chosen)}` : '')
+
+  const monogram = $derived(initials(name))
+
+  $effect(() => {
+    // Read the theme off the root element, which the pre-paint script sets.
+    const read = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+    theme = read()
+
+    const observer = new MutationObserver(() => {
+      theme = read()
+      // A different variant means a different image; let it load again.
+      loaded = false
+    })
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => observer.disconnect()
+  })
 </script>
 
 <span
   class={cn(
-    'relative grid shrink-0 place-items-center overflow-hidden rounded-full',
+    'relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 font-mono font-semibold text-muted ring-1 ring-line',
     sizes[size] ?? sizes.md,
-    showImage ? '' : 'bg-surface-3 font-mono font-semibold text-muted ring-1 ring-line',
     className,
   )}
   role={label ? 'img' : undefined}
   aria-label={label || undefined}
   aria-hidden={label ? undefined : 'true'}
 >
-  {#if showImage}
+  <!-- Always present: the fallback is what shows before the image, and after it fails. -->
+  <span class="absolute inset-0 grid place-items-center">{monogram}</span>
+
+  {#if proxied}
     <img
-      {src}
+      src={proxied}
       alt=""
       width={pixels[size] ?? 32}
       height={pixels[size] ?? 32}
+      class={cn('relative transition-opacity duration-200', loaded ? 'opacity-100' : 'opacity-0')}
       style="width:100%;height:100%;object-fit:contain;aspect-ratio:1/1"
       loading={priority === 'high' ? 'eager' : 'lazy'}
       fetchpriority={priority}
       decoding="async"
-      onerror={() => (failed = true)}
+      onload={() => (loaded = true)}
+      onerror={() => (loaded = false)}
     />
-  {:else}
-    {initials(name)}
   {/if}
 </span>

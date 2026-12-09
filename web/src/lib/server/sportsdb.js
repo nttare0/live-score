@@ -131,13 +131,24 @@ function normalizeEvent(raw, league) {
   }
 }
 
+/**
+ * TheSportsDB serves the same crest at /tiny, /small, /medium and /large.
+ * The feed defaults to /tiny, which is too soft once a phone scales it to 20px
+ * on a 2x-or-denser screen. Ask for /medium, and leave anything that is not one
+ * of those size suffixes alone.
+ */
+function upgradeBadge(url) {
+  if (!url) return url
+  return String(url).replace(/\/(tiny|small)(\/)?$/i, '/medium')
+}
+
 function normalizeStanding(raw) {
   const n = (v) => (v === null || v === undefined || v === '' ? 0 : Number(v))
   return {
     rank: n(raw.intRank),
     team: raw.strTeam,
     teamId: String(raw.idTeam || ''),
-    badge: raw.strBadge,
+    badge: upgradeBadge(raw.strBadge),
     played: n(raw.intPlayed),
     won: n(raw.intWin),
     drawn: n(raw.intDraw),
@@ -171,7 +182,7 @@ export async function getTeam(teamId) {
     id: String(raw.idTeam),
     name: raw.strTeam,
     short: raw.strTeamShort || initialsFor(raw.strTeam),
-    badge: raw.strBadge,
+    badge: upgradeBadge(raw.strBadge),
     league: raw.strLeague,
     country: raw.strCountry,
     city: raw.strLocation || raw.strStadiumLocation || '',
