@@ -33,6 +33,8 @@ export async function load({ url }) {
       })),
       items: [],
       error: week.error,
+      // Days that answered, when some were throttled.
+      partial: week.partial,
       total: week.total,
       isOlderDay: false,
       askedForLabel: '',
@@ -70,5 +72,6 @@ export async function load({ url }) {
     prevWeek: '',
     nextWeek: '',
     thisWeek: '',
+    partial: 0,
   }
 }
