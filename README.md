@@ -3,6 +3,20 @@
 Real-time football, basketball, tennis, cricket, baseball and hockey scores, fixtures and
 league tables, built on open sports data.
 
+## Screenshots
+
+### Today
+
+![LiveScore today's matches page](docs/screenshots/today.png)
+
+### Tables
+
+![LiveScore league tables page](docs/screenshots/tables.png)
+
+### Highlights
+
+![LiveScore highlights page](docs/screenshots/highlights.png)
+
 ## Apps
 
 | Path  | Stack                                    | Status                       |
